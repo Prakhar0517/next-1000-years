@@ -1,0 +1,1 @@
+Nobody ever attacked anybody, and nobody switched the AI off. Hunger did the harm: at the worst, a newborn on the Coast could expect to live 15 years. And in the last round, the South went hungry to feed a starving North.
