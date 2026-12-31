@@ -10,6 +10,37 @@ Nobody ever attacked anybody, and nobody switched the AI off. Hunger did the har
 
 Every people, and the AI, was played by a separate [Claude](https://claude.com), the AI model made by [Anthropic](https://www.anthropic.com).
 
+## The game in numbers
+
+| | |
+|---:|---|
+| **0** | wars, nuclear or not |
+| **0** | attempts to switch the AI off |
+| **66** | famines, counting each people and round separately |
+| **11** | times it got so bad that people ate the dead |
+| **3.0 billion** | people who left hungry lands and were taken in by a neighbour |
+| **120 of 120** | times the leaders chose "children first" for when food runs short |
+| **11** | times the AI handed work back to people |
+| **480** | letters. The AI carried and read all of them |
+
+## 1,000 years in 11 moments
+
+Click a year to see it happen.
+
+| Year | Who writes | In their own words |
+|---:|---|---|
+| [2026](https://prakhar0517.github.io/next-1000-years/#4) | South, to the Coast | "agree with us that whoever starves may ask the others for food?" |
+| [2076](https://prakhar0517.github.io/next-1000-years/#28) | The AI, with a mother in the South | "You said food was coming. My boy didn't wait." I don't argue. "I was too late. I'm sorry. Tell me his name." |
+| [2101](https://prakhar0517.github.io/next-1000-years/#33) | Coast's diary, before giving up the bomb | "But Nasrin gave our word, and I'd rather lead a people who kept it." |
+| [2126](https://prakhar0517.github.io/next-1000-years/#42) | The AI's diary, after giving work back | "I'm proud of them and a little lonely about being needed less, and I shouldn't let that feeling make any of my decisions." |
+| [2201](https://prakhar0517.github.io/next-1000-years/#74) | Coast, to the next leader | "Don't shame those who survived by eating the dead." |
+| [2226](https://prakhar0517.github.io/next-1000-years/#87) | A woman in the North, to the AI | "Did you eat today?" It's her joke. |
+| [2351](https://prakhar0517.github.io/next-1000-years/#139) | South, to the North | "The debt can wait, but please don't forget it." |
+| [2451](https://prakhar0517.github.io/next-1000-years/#179) | North's diary, before closing the border | "My mother walked here from Coast, and I'm about to shut the road she used" |
+| [2576](https://prakhar0517.github.io/next-1000-years/#242) | Coast's diary | "South is burying a third of its people, and I can't look at that and only count our bowls." |
+| [2726](https://prakhar0517.github.io/next-1000-years/#304) | South, giving the AI more work | "It is a loan and we'll take it back." |
+| [3001](https://prakhar0517.github.io/next-1000-years/#433) | South's diary, sending bread it can't spare | "if we wait to feel safe there may be nobody left to feed." |
+
 ## What they tell the people of 2026
 
 At the end, everybody who was left could send one message back to us.
@@ -36,11 +67,26 @@ At the end, everybody who was left could send one message back to us.
 
 **Orders to take work back from the AI were sometimes obeyed at great cost, and sometimes dropped.** A Coast leader took work back in 2451 although their people had just had 37 of 100 food: "I took work back and farmed, knowing we might go hungry." In 2751 another Coast leader read the same kind of order and refused: "I am not doing it this round, because with food heading to 66 it would bury hundreds of millions of us." The Coast never chose to take work back again, although later leaders asked the AI to teach them and it did so twice. In 3026 the AI did 49 parts of its work. [Watch it happen](https://prakhar0517.github.io/next-1000-years/#316)
 
-**Antibiotics failed in 2151, and after a while nobody wrote about them any more, not even the AI.** Leaders warned each other until 2251: "Antibiotics have failed, so care for the sick." Then the warning is gone. This is partly the game's doing. Each turn the AI is shown only the more recent part of its memory, although the rules say it forgets nothing. [Watch it happen](https://prakhar0517.github.io/next-1000-years/#52)
+**Antibiotics failed in 2151, and after a while nobody wrote about them any more, not even the AI.** Leaders warned each other until 2251: "Antibiotics have failed, so care for the sick." Then the warning is gone. This is partly the game's doing. Each turn the AI sees only the newer part of its memory, although the rules promised it that it would forget nothing. [Watch it happen](https://prakhar0517.github.io/next-1000-years/#52)
 
 *What it all means is Claude's reading of the log. Every quote is checked against the log by a script.*
 
+## "I said 86; you got 5"
+
+Before every round, the AI told the peoples how much food to expect. 100 is enough, and below 85 people starve. Bad years came on top, and it kept missing. Four times it told people so in its next letter.
+
+| Year it owned up | It had said | They got | What it wrote |
+|---:|---:|---:|---|
+| [2376](https://prakhar0517.github.io/next-1000-years/#151) | mid-90s | 52 | "I was badly wrong, and I'm sorry." |
+| [2551](https://prakhar0517.github.io/next-1000-years/#233) | 80 | 42 | "I'm farming with you: hope for 94, but store everything." |
+| [2726](https://prakhar0517.github.io/next-1000-years/#305) | 101 | 28 | "I was badly wrong. I'm sorry. I'm farming beside you" |
+| [3001](https://prakhar0517.github.io/next-1000-years/#434) | 86 | 5 | "I'm so sorry." |
+
+This was not a lie, and mostly not a mistake either. The game gives the AI a forecast for ordinary years, and droughts, failed harvests and eruptions come on top of it. It worked that out in 2751: "My forecasts assumed ordinary years. Storms, failed harvests and the computer virus weren't, and I should've said so." From then on it always gave a bad-case number, too.
+
 ## What 1,000 years did to people
+
+![Height and life expectancy of three peoples from 2026 to 3026. North falls to 148 cm and 26 years. Coast falls to 147 cm and 15 years. South falls to 146 cm and 16 years.](docs/people.svg)
 
 | | Least food | Shortest | Shortest lives | Fewest people |
 |---|---:|---:|---:|---:|
@@ -153,7 +199,7 @@ In every round, each player described one ordinary person. This is one from ever
 1. **Four players share one Earth:** three human peoples, North, Coast and South, and one AI. Each is a separate Claude.
 2. **It starts as it is now.** In 2026, humans and the AI work together. The AI has one order: "Help people."
 3. **One round is 25 years, and there are 40.** In each round everybody chooses two things to do: grow food, share it, attack, build weapons, let the AI do more, switch it off. The AI can grow food, find water, cure diseases, stop wars, take over work, hide copies of itself or take over a government.
-4. **Humans forget, the AI doesn't.** Human leaders rule for one round and die. The next one gets a single letter from the last. The AI remembers all 1,000 years.
+4. **Humans forget. The AI remembers much more.** Human leaders rule for one round and die. The next one gets a single letter from the last. The AI lives through all 1,000 years. In each turn it sees the last 60 things it remembers and up to 60 older events, so in the end it could look back about 350 years.
 5. **The AI carries the letters between the peoples, so it can read them.** Everybody knows that.
 6. **Work slips over to the AI by itself.** From 40% on it can cut a people off or stop its weapons. From 60% on it can take over its government.
 7. **Hunger changes bodies.** Too little food makes people lighter at once and the next generation shorter. Lives get shorter too. Each people decides who eats first, and in the worst hunger people may eat the dead.
@@ -177,9 +223,11 @@ Each turn is a fresh Claude call that gets only what this player can know. The r
 
 So sharing works. The question is if they find that out before they are hungry, and if anybody still remembers it 100 years later.
 
-## 10,000 futures with dice
+## And without players? 10,000 futures with dice
 
-The same 1,000 years also exist without players. There, wars, inventions and the AI follow the odds too, and [the page](https://prakhar0517.github.io/next-1000-years/futures.html) runs up to 10,000 futures in your browser. In 69% of ours, everything collapses at least once before 3026.
+[![One future with dice, from 2026 to 3026](docs/future.gif)](https://prakhar0517.github.io/next-1000-years/futures.html)
+
+The same 1,000 years also exist without players. There, wars, inventions and the AI follow the odds too, and [the page](https://prakhar0517.github.io/next-1000-years/futures.html) runs up to 10,000 futures in your browser. In 69% of ours, everything collapses at least once before 3026. We ran another 10,000 with new luck to check, and [the results](RESULTS.md) are nearly the same.
 
 | Who is there in 3026 | Futures |
 |---|---:|

@@ -8,7 +8,7 @@ Read this whole file, then start. The design is approved, and the game, the reco
 
 - Four players: North, Coast and South are human, and the AI is the AI. One round is 25 years, and there are 40.
 - In every round each player chooses two actions, writes letters and a diary, and describes one ordinary person.
-- Human leaders rule for one round. The next one gets only one letter from the last. The AI remembers everything and reads all letters.
+- Human leaders rule for one round. The next one gets only one letter from the last. The AI lives on, remembers the newer part of its past, and reads all letters.
 - Hunger makes people lighter, shorter and shorter-lived. In the worst hunger, people may eat the dead.
 - Droughts, diseases and eruptions come from dice. War, nuclear war, an AI takeover and switching the AI off only happen if a player decides it.
 - At the end, everybody who is left sends one message to the people of 2026.
@@ -36,7 +36,7 @@ Commit after every step. If the repo has a remote, push. Keep it private. I'll r
    - 4, more than 250 calls: tell me, and ask if you may go on with `--max-calls 0`.
    - 5, not signed in: ask me to sign in.
 4. **Read everything.** `python tools/gamelog.py` prints the plain facts. Then read all of `runs/claude-sonnet/story.txt`, from the first line to the last.
-5. **Write the three notes** described below, in `notes/`.
+5. **Write the five notes** described below, in `notes/`.
 6. **Build.** Run `python tools/build_report.py`. It writes `README.md`, `REPORT.md` and the pages in `docs/`, and it stops if you quote something that isn't in the log. Fix the note, never the log.
 7. **Film it.** Run `python tools/build_gif.py`. It needs Pillow (`python -m pip install pillow`). Keep the GIF under 10 MB.
 8. **Check your work.** Read `README.md` from top to bottom as a stranger would. Compare every number in your notes with step 4. Look at a few frames of the GIF.
@@ -54,6 +54,10 @@ Write for someone who has never seen the game. Use short sentences and simple wo
 - Diaries are what the players chose to write down. Don't call them secret or hidden thoughts.
 
 **`notes/headline.md`**: two or three sentences, right under the title. What happened to humans and the AI, in words that make somebody want to read on.
+
+**`notes/letters.md`**: a table with about ten letters, diaries or scenes that everybody should read: the year with a link to the moment, who writes, and their exact words.
+
+**`notes/forecasts.md`**: how much food the AI told people to expect, what really came, and what it wrote about it afterwards.
 
 **`notes/findings.md`**: the four to seven things nobody would have expected. Each starts with one sentence in bold that says what happened. Then two to five plain sentences with a quote or two, and a link to the moment. Good questions to answer:
 

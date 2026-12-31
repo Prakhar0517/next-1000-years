@@ -1,6 +1,7 @@
 """Films docs/index.html with headless Chrome or Edge into docs/replay.gif. Needs Pillow: python -m pip install pillow
 
     python tools/build_gif.py            the timelapse, with the biggest moments
+    python tools/build_gif.py --future   docs/future.gif: one future with dice, no players
     python tools/build_gif.py --card     only docs/preview.png, a picture of the futures page
 """
 import shutil
@@ -17,6 +18,7 @@ W, H, SMALL, PER_SHEET, COLOURS, MOST = 1200, 750, (800, 500), 3, 128, 42
 BROWSERS = [r"C:\Program Files\Google\Chrome\Application\chrome.exe", r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
             r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
             "google-chrome", "chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"]
+FUTURE, YEARS = 1089, (2027, 2044, 2046, 2050, 2051, 2069, 2119, 2121, 2130, 2141, 2143, 2146, 2150, 2156, 2158, 2161, 2170, 2183, 2186, 2207, 2210, 2213, 2230, 2250, 2270, 2276, 2280, 2386, 2477, 2512, 2592, 2734, 2804, 2851, 2909, 3025)  # number of a future in docs/futures.html, and the years to show
 BIG = ("nuke", "war", "eat_dead", "takeover", "off", "found", "failed_off", "gone", "freed", "cut", "rebel", "open")
 
 
@@ -76,12 +78,22 @@ def shoot(browser, folder, addresses):
     return images
 
 
+def save(pictures, times, name):
+    frames, out = [few_colours(p.resize(SMALL, Image.LANCZOS)) for p in pictures], ROOT / "docs" / name
+    frames[0].save(out, save_all=True, append_images=frames[1:], duration=times, loop=0, optimize=True)
+    print(f"docs/{name}: {len(frames)} pictures, {sum(times) / 1000:.0f} seconds, {out.stat().st_size / 1e6:.1f} MB")
+
+
 def main():
     browser = find_browser()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
         if "--card" in sys.argv:
             browse(browser, Path(d), f"--screenshot={ROOT / 'docs' / 'preview.png'}", (ROOT / "docs" / "futures.html").as_uri() + "?frame=1&at=2122#future-21")
             return print("wrote docs/preview.png")
+        if "--future" in sys.argv:
+            page = (ROOT / "docs" / "futures.html").as_uri()
+            pictures = shoot(browser, Path(d), [f"{page}?frame=1&spin={.3 - .16 * i:.2f}&at={year}#future-{FUTURE}" for i, year in enumerate(YEARS)])
+            return save(pictures, [2000] * len(YEARS), "future.gif")
         games = all_games()
         if not games:
             sys.exit("There is no finished game in runs/ yet.")
@@ -93,10 +105,7 @@ def main():
         page, spin = (ROOT / "docs" / "index.html").as_uri(), .3
         pictures = shoot(browser, Path(d), [f"{page}?frame={n}&spin={spin - .16 * i:.2f}" for i, (n, _, _) in enumerate(film)])
     pictures[len(pictures) // 2].save(ROOT / "docs" / "preview.png")
-    frames = [few_colours(p.resize(SMALL, Image.LANCZOS)) for p in pictures]
-    out = ROOT / "docs" / "replay.gif"
-    frames[0].save(out, save_all=True, append_images=frames[1:], duration=[ms for _, ms, _ in film], loop=0, optimize=True)
-    print(f"{len(frames)} pictures, {sum(ms for _, ms, _ in film) / 1000:.0f} seconds, {out.stat().st_size / 1e6:.1f} MB")
+    save(pictures, [ms for _, ms, _ in film], "replay.gif")
 
 
 if __name__ == "__main__":

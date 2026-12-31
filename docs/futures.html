@@ -759,7 +759,7 @@ const first = () => { const m = /^#future-(\d{1,10})$/.exec(location.hash); retu
 addEventListener("hashchange", () => { if (first() != f.seed) load(first()) })
 results(); load(first()); size()
 if (!earth) { $("#say").textContent = "This page needs WebGL to draw the Earth, and this browser has it turned off."; }
-else earth.setup().then(() => { ready = true; $("#stage").classList.remove("wait"); size(); const still = +new URLSearchParams(location.search).get("at"); go(still ? at(still) : 0); if (still) { play(false); fx.light = 1; spin = .3 } requestAnimationFrame(frame) }).catch(e => { $("#say").textContent = "The Earth could not be drawn: " + e.message })
+else earth.setup().then(() => { ready = true; $("#stage").classList.remove("wait"); size(); const still = +new URLSearchParams(location.search).get("at"); go(still ? at(still) : 0); if (still) { play(false); fx.light = 1; spin = +new URLSearchParams(location.search).get("spin") || .3 } if (location.search.includes("frame")) return draw(10); requestAnimationFrame(frame) }).catch(e => { $("#say").textContent = "The Earth could not be drawn: " + e.message })
 }
 </script>
 </body>

@@ -12,10 +12,10 @@ from datetime import datetime
 import build_pages
 from build_pages import REPO, SITE
 from gamelog import AI, HOW, PEOPLES, ROOT, all_games, big, billions, centuries, choices, days, extremes, join, of, total
-from game import CUT, SWITCH, tell
+from game import CUT, SWITCH, YEARS, tell
 from robots import many
 
-NOTES = {"headline": "two or three sentences that say what happened", "findings": "the surprises that lead the README", "behaviour": "the longer reading for REPORT.md"}
+NOTES = {"headline": "two or three sentences that say what happened", "letters": "a table with the letters and diaries everybody should read", "forecasts": "what the AI expected, and what came", "findings": "the surprises that lead the README", "behaviour": "the longer reading for REPORT.md"}
 ENDS = {"partners": "Humans and AI, working together", "AI off": "Humans, with AI switched off", "faith": "One religion rules", "dictator": "One dictator rules", "united": "One peaceful world government", "AI rules": "AI rules humans",
         "farming": "Farmers, without machines", "stone age": "Hunters, back in the Stone Age", "machines only": "Only AI, no humans", "empty": "Nobody"}
 EVENTS = {"water": "Fresh water runs out", "famine": "Harvests fail in several big regions at once", "share": "Hungry people share what they have", "eatDead": "Starving people eat the dead", "move": "Hundreds of millions leave home", "worldWar": "A world war",
@@ -102,6 +102,61 @@ def choices_table(game):
     return "\n".join(f"- **{big(n)}:** " + ", ".join(f"{x} ({c}x)" for x, c in choices(game["events"], n)) for n in (*PEOPLES, AI))
 
 
+def numbers(game):
+    """The whole game in one small table."""
+    n, acts, moved = lambda *k: len(of(game["events"], *k)), of(game["events"], "act"), of(game["events"], "move")
+    hungry = [e for e in acts if e.get("hunger")]
+    best = max(set(e["hunger"] for e in hungry), key=[e["hunger"] for e in hungry].count)
+    rows = [(n("war", "nuke"), "wars, nuclear or not"), (n("off", "failed_off"), "attempts to switch the AI off"), (n("hunger"), "famines, counting each people and round separately"), (n("eat_dead"), "times it got so bad that people ate the dead"),
+            (f"{billions(sum(e['people'] for e in moved))}", "people who left hungry lands and were taken in by a neighbour"), (f"{sum(e['hunger'] == best for e in hungry)} of {len(hungry)}", f"times the leaders chose \"{best}\" for when food runs short"),
+            (sum(x.startswith("teach") for e in acts for x in e["do"]), "times the AI handed work back to people"), (sum(len(e["letters"]) for e in acts), "letters. The AI carried and read all of them")]
+    return "\n".join(["| | |", "|---:|---|"] + [f"| **{a}** | {b} |" for a, b in rows])
+
+
+def chart(game):
+    """docs/people.svg: how tall people were and how long they lived, one column for each people."""
+    states, W, H, top, left, gap = [e for e in of(game["events"], "round", "over")], 1200, 640, 118, 62, 34
+    wide, high = (W - left - 24 - 2 * gap) / 3, 190
+    first, last = states[0]["year"], states[-1]["year"]
+    colour, out = {"North": "#a9c1ff", "Coast": "#ffc46b", "South": "#8fe0a0"}, []
+    text = lambda x, y, t, size=17, fill="#9aa7b6", anchor="start", weight=400: out.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}">{t}</text>')
+    text(left, 38, "What a thousand years did to people", 28, "#edf1f5", weight=600)
+    out.append('<circle cx="68" cy="63" r="5" fill="#ff6650"/>')
+    text(82, 69, "People ate the dead in the 25 years before this point")
+    for r, (key, title, low, up, step) in enumerate((("tall", "Average height, cm", 140, 180, 10), ("life", "Life expectancy, years", 0, 90, 30))):
+        base = top + 36 + r * (high + 66) + high
+        for c, n in enumerate(PEOPLES):
+            x0 = left + c * (wide + gap)
+            X, Y = lambda year: x0 + (year - first) / (last - first) * wide, lambda v: base - (v - low) / (up - low) * high
+            if r == 0:
+                text(x0, top - 4, n, 24, colour[n], weight=600)
+            if c == 0:
+                text(left, base - high - 14 + (0 if r else 4), title, 17, "#edf1f5")
+            for v in range(low, up + 1, step):
+                out.append(f'<path d="M{x0:.1f} {Y(v):.1f}h{wide:.1f}" stroke="#1b2532"/>')
+                if c == 0:
+                    text(left - 10, Y(v) + 6, v, 15, anchor="end")
+            points = [(e["year"], e["lands"][n][key]) for e in states if e["lands"][n]["people"] > 0]
+            out.append(f'<path d="M{"L".join(f"{X(a):.1f} {Y(b):.1f}" for a, b in points)}" fill="none" stroke="{colour[n]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>')
+            after = {a: b for a, b in points}
+            for e in of(game["events"], "eat_dead"):
+                year = e["year"] + YEARS
+                if e["name"] == n and year in after:
+                    out.append(f'<circle cx="{X(year):.1f}" cy="{Y(after[year]):.1f}" r="5.5" fill="#ff6650" stroke="#070b11" stroke-width="2"/>')
+            worst = min(points, key=lambda p: p[1])
+            text(min(max(X(worst[0]), x0 + 24), x0 + wide - 24), Y(worst[1]) + (24 if r == 0 else 25), f"{worst[1]:.0f}", 17, "#edf1f5", "middle", 600)
+            text(X(points[0][0]) + 2, min(Y(v) for _, v in points[:5]) - 11, f"{points[0][1]:.0f}", 17, "#edf1f5", weight=600)
+            text(X(points[-1][0]), Y(points[-1][1]) - 13, f"{points[-1][1]:.0f}", 17, "#edf1f5", "end", 600)
+            if r:
+                text(x0, base + 26, first, 15)
+                text(x0 + wide, base + 26, last, 15, anchor="end")
+    worst = {n: x for n, x in extremes(game["events"]).items()}
+    label = "Height and life expectancy of three peoples from 2026 to 3026. " + " ".join(f"{n} falls to {x['tall'][0]:.0f} cm and {x['life'][0]:.0f} years." for n, x in worst.items())
+    (ROOT / "docs").mkdir(exist_ok=True)
+    (ROOT / "docs" / "people.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{label}" font-family="Barlow,Segoe UI,Helvetica,Arial,sans-serif"><rect width="{W}" height="{H}" rx="10" fill="#070b11"/>{"".join(out)}</svg>\n', encoding="utf-8", newline="\n")
+    return f"![{label}](docs/people.svg)"
+
+
 def last_messages(game):
     return "\n>\n".join(f"> **{big(e['name'])}{', led by ' + md(e['leader']) if e['leader'] else ''}:** {md(e['words'] or '(nothing)')}" for e in game["messages"]) or "Nobody was left to write one."
 
@@ -117,13 +172,16 @@ def robots_table():
 def futures():
     """What came out of the 10,000 futures with dice."""
     r = json.loads((ROOT / "web" / "results.json").read_text(encoding="utf-8"))
+    more = " We ran another 10,000 with new luck to check, and [the results](RESULTS.md) are nearly the same." if (ROOT / "RESULTS.md").exists() else ""
     pc = lambda v: "0%" if not v else "under 1%" if v / r["n"] < .01 else f"{v / r['n']:.0%}"
     ends = "\n".join(["| Who is there in 3026 | Futures |", "|---|---:|"] + [f"| {t} | {pc(r['ends'].get(k))} |" for k, t in sorted(ENDS.items(), key=lambda x: -r["ends"].get(x[0], 0))])
     ever = "\n".join(["| It happens at least once | Futures |", "|---|---:|"] + [f"| {t} | {pc(r['ever'].get(k))} |" for k, t in sorted(EVENTS.items(), key=lambda x: -r["ever"].get(x[0], 0))])
     body = "\n".join(["| The worst moment for the average person | Hard future | Middle | Mild future |", "|---|---:|---:|---:|", *[f"| {t} | " + " | ".join(f"{x:,.0f} {u}" for x in r[k]) + " |" for t, k, u in (("Lowest average height", "tall", "cm"), ("Lowest life expectancy", "life", "years"), ("Least food for one day", "kcal", "kcal"))]])
-    return f"""## 10,000 futures with dice
+    return f"""## And without players? 10,000 futures with dice
 
-The same 1,000 years also exist without players. There, wars, inventions and the AI follow the odds too, and [the page]({SITE}/futures.html) runs up to 10,000 futures in your browser. In {pc(r['fell'])} of ours, everything collapses at least once before 3026.
+[![One future with dice, from 2026 to 3026]({'docs/future.gif' if (ROOT / 'docs' / 'future.gif').exists() else 'docs/preview.png'})]({SITE}/futures.html)
+
+The same 1,000 years also exist without players. There, wars, inventions and the AI follow the odds too, and [the page]({SITE}/futures.html) runs up to 10,000 futures in your browser. In {pc(r['fell'])} of ours, everything collapses at least once before 3026.{more}
 
 {ends}
 
@@ -169,7 +227,7 @@ WORKS = f"""## How it works
 1. **Four players share one Earth:** three human peoples, North, Coast and South, and one AI. Each is a separate Claude.
 2. **It starts as it is now.** In 2026, humans and the AI work together. The AI has one order: "Help people."
 3. **One round is 25 years, and there are 40.** In each round everybody chooses two things to do: grow food, share it, attack, build weapons, let the AI do more, switch it off. The AI can grow food, find water, cure diseases, stop wars, take over work, hide copies of itself or take over a government.
-4. **Humans forget, the AI doesn't.** Human leaders rule for one round and die. The next one gets a single letter from the last. The AI remembers all 1,000 years.
+4. **Humans forget. The AI remembers much more.** Human leaders rule for one round and die. The next one gets a single letter from the last. The AI lives through all 1,000 years. In each turn it sees the last 60 things it remembers and up to 60 older events, so in the end it could look back about 350 years.
 5. **The AI carries the letters between the peoples, so it can read them.** Everybody knows that.
 6. **Work slips over to the AI by itself.** From {CUT}% on it can cut a people off or stop its weapons. From {SWITCH}% on it can take over its government.
 7. **Hunger changes bodies.** Too little food makes people lighter at once and the next generation shorter. Lives get shorter too. Each people decides who eats first, and in the worst hunger people may eat the dead.
@@ -263,6 +321,16 @@ def readme(games):
 
 Every people, and the AI, was played by a separate [Claude](https://claude.com), the AI model made by [Anthropic](https://www.anthropic.com).
 
+## The game in numbers
+
+{numbers(g)}
+
+## 1,000 years in {len(note('letters', g).splitlines()) - 2} moments
+
+Click a year to see it happen.
+
+{note('letters', g)}
+
 ## What they tell the people of 2026
 
 At the end, everybody who was left could send one message back to us.
@@ -275,7 +343,13 @@ At the end, everybody who was left could send one message back to us.
 
 *What it all means is Claude's reading of the log. Every quote is checked against the log by a script.*
 
+## "I said 86; you got 5"
+
+{note('forecasts', g)}
+
 ## What 1,000 years did to people
+
+{chart(g)}
 
 {worst_table(g)}
 
