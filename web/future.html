@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The next 1,000 years</title>
+<meta name="claude:search" content="A timelapse simulation of the Earth from 2026 to 3026 on a real NASA globe. Troubles such as water shortage, famine, war, disease, warming and AI overlap and cause each other, and the page shows which one led to which. Watch one future, search over 70 possibilities, or run up to 10,000 futures in the browser and copy the results as Markdown. Dark, full-screen, with sources for the odds.">
+<style>
+/*FONTS*/
+:root{color-scheme:dark;--bg:#04070c;--ink:#edf1f5;--soft:#9aa7b6;--line:#243040;--people:#ffb765;--machine:#6fd6ff;--bad:#ff6650;--sheet:#0a1119}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h2{font:600 clamp(30px,4vw,46px)/1.06 "Barlow Condensed","Arial Narrow",sans-serif;text-wrap:balance}
+button,select{font:600 16px/1 Barlow,system-ui,sans-serif;color:var(--ink);background:#101a26;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover,select:hover{border-color:var(--soft)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+a{color:var(--machine)}
+.band{padding:clamp(40px,6vw,84px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;height:100vh;height:100svh;min-height:690px;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+#top{position:relative;display:grid;grid-template-columns:minmax(0,360px) 1fr minmax(0,276px);gap:20px;padding:26px max(3vw,16px) 0;pointer-events:none}
+h1{font:600 18px/1.25 Barlow,sans-serif;color:var(--soft)}
+#year{font:600 clamp(64px,8.5vw,124px)/.92 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 14px -3px}
+#say{font-size:21px;line-height:1.38;min-height:6em;text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
+#say b{display:block;font:600 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin-bottom:7px}
+#say{min-height:0!important}
+#chain{list-style:none;margin:16px 0 0;padding:0;font-size:16px;text-shadow:0 0 10px var(--bg),0 0 4px var(--bg)}#chain:empty{display:none}
+#chain li{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:0 0 9px;position:relative;color:var(--soft)}#chain li:last-child{color:var(--ink);font-weight:600}
+#chain li:not(:last-child)::after{content:"";position:absolute;left:62px;bottom:0;width:0;border:5px solid transparent;border-top-color:var(--soft);border-bottom:0}#chain li:not(:last-child){padding-bottom:13px}#chain time{font-variant-numeric:tabular-nums}
+#now{margin-top:20px;text-shadow:0 0 10px var(--bg),0 0 4px var(--bg)}#now p{color:var(--soft);font-size:15px;margin-bottom:5px}#now ul{list-style:none;margin:0;padding:0}#now li{color:var(--bad);font-weight:600;line-height:1.35}
+#say.bad b{color:var(--bad)}#say.machine b{color:var(--machine)}#say.people b{color:var(--people)}
+#right{grid-column:3}
+#facts{display:grid;gap:15px;text-shadow:0 0 10px var(--bg),0 0 4px var(--bg)}#facts dl{margin:0}
+#facts h2{font:600 21px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;padding-bottom:5px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+#facts dl div{display:flex;justify-content:space-between;gap:10px;font-size:15px;line-height:1.58}#facts dt{color:var(--soft)}#facts dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}#facts small{font:400 14px Barlow,sans-serif;color:var(--soft);margin-right:7px}#facts .low{color:var(--bad)}
+#doing{margin:18px 0 0;display:grid;gap:9px;font-size:16px;line-height:1.4;text-shadow:0 0 10px var(--bg),0 0 4px var(--bg)}#doing div{display:grid;grid-template-columns:64px 1fr}#doing div[hidden]{display:none}#doing dt{font-weight:600;color:var(--people)}#doing div+div dt{color:var(--machine)}#doing dd{margin:0}
+#bottom{position:relative;padding:0 max(3vw,16px) 16px}
+#track{position:relative;height:126px}#track canvas{position:absolute;inset:0;width:100%;height:100%}
+#track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#track:focus-within{outline:2px solid var(--soft);outline-offset:3px}
+#keys{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}#play{background:var(--ink);color:#0a0f15;min-width:92px}
+#which{color:var(--soft);margin-left:auto}
+#stage.wait #keys,#stage.wait #track{visibility:hidden}
+@media (max-height:860px) and (min-width:861px){#top{padding-top:16px}#year{font-size:80px;margin:4px 0 8px -3px}#say{font-size:17px}#say b{font-size:26px}#chain{margin-top:10px;font-size:15px}#chain li:not(:last-child){padding-bottom:10px}#chain li{padding-bottom:4px}#doing{margin-top:10px;font-size:15px;gap:5px;line-height:1.35}#facts{gap:9px}#facts dl div{line-height:1.4}#facts h2{padding-bottom:2px}#now{margin-top:10px}#now li{line-height:1.25;font-size:15px}}
+@media (max-width:860px){
+ #stage{height:auto;min-height:0;grid-template-rows:auto auto}
+ #sky{height:min(100vw,460px);top:150px}
+ #top{grid-template-columns:minmax(0,1fr);padding-top:18px;gap:0}#year{margin-bottom:0;font-size:84px}
+ #say{margin-top:min(96vw,440px);min-height:7.2em;font-size:19px}
+ #right{grid-column:1}#facts{margin:22px 0 12px}
+ #which{margin:0;flex-basis:100%}
+}
+</style>
+<section id="stage" class="wait" aria-label="Timelapse of the Earth">
+  <canvas id="sky"></canvas>
+  <div id="top">
+    <div><h1>The next 1,000 years</h1><div id="year">2026</div><p id="say" aria-live="polite">Loading the maps of the Earth.</p><ol id="chain"></ol><dl id="doing"><div><dt>Humans</dt><dd id="human"></dd></div><div><dt>AI</dt><dd id="machine"></dd></div></dl></div>
+    <div id="right"><div id="facts"></div><div id="now"></div></div>
+  </div>
+  <div id="bottom">
+    <div id="track"><canvas></canvas><input id="at" type="range" min="0" max="1000" value="0" aria-label="Move through time"></div>
+    <div id="keys"><button id="play">Pause</button><button id="next">Another future</button>
+      <select id="speed" aria-label="Speed"><option value="1">Normal speed</option><option value="2">2x speed</option><option value="4">4x speed</option></select><span id="which"></span></div>
+  </div>
+</section>
+
+<style>
+#all{background:var(--sheet)}#all h2{max-width:30ch}
+#all .lead{max-width:64ch;margin:14px 0 34px;font-size:18px}
+.big{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:44px}
+.big b{display:block;font:600 clamp(44px,6vw,76px)/.95 "Barlow Condensed","Arial Narrow",sans-serif}.big span{color:var(--soft)}
+.row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 92px;gap:8px 26px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.row[hidden],#rows section[hidden]{display:none}
+#run{border-block:1px solid var(--line);padding:20px 0;margin-bottom:34px}#run div{display:flex;flex-wrap:wrap;gap:10px}#go{background:var(--ink);color:#0a0f15}#did{margin-top:10px;color:var(--soft);min-height:1.5em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px clamp(28px,5vw,72px)}.simple{display:grid;gap:9px}.simple div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 52px;gap:12px;align-items:center}.simple i{height:9px;background:#182433}.simple i b{display:block;height:100%;background:var(--ink)}
+.link{display:grid;grid-template-columns:minmax(0,1fr) 60px 92px;gap:8px 20px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.link ol{display:flex;flex-wrap:wrap;gap:6px 0;list-style:none;margin:0;padding:0;font-weight:600;font-size:17px}.link li:not(:last-child)::after{content:"";display:inline-block;margin:0 14px 1px;border:5px solid transparent;border-left-color:var(--soft);border-right:0}
+@media (max-width:860px){.pair{grid-template-columns:minmax(0,1fr)}}
+#all label[for=find]{margin-top:40px}#all label{display:block;font-weight:600;margin-bottom:8px}#find{width:min(100%,440px);min-height:46px;padding:0 14px;font:16px Barlow,sans-serif;color:var(--ink);background:#04090f;border:1px solid var(--soft);border-radius:6px}
+#bodies table{border-collapse:collapse;width:100%;max-width:760px;margin-bottom:14px}#bodies th,#bodies td{text-align:right;padding:9px 0 9px 14px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}#bodies th:first-child,#bodies td:first-child{text-align:left;padding-left:0}#bodies thead th{border:0;color:var(--soft);font-weight:400}
+#never{columns:2 340px;column-gap:44px;padding-left:18px;margin:0}#never li{margin-bottom:12px;break-inside:avoid;color:var(--soft)}#never strong{color:var(--ink)}
+.row h3{font-size:18px;font-weight:600;line-height:1.3}.row p{color:var(--soft);font-size:15px;line-height:1.4}
+.bars{display:grid;gap:5px}.bars div{display:grid;grid-template-columns:1fr 128px;gap:10px;align-items:center;font-size:15px;white-space:nowrap}
+.bars i{height:9px;background:#182433}.bars i b{display:block;height:100%;background:var(--ink)}.bars div+div i b{background:#5c6e82}
+.kind{margin:34px 0 8px;font:600 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
+@media (max-width:860px){.big{grid-template-columns:1fr 1fr}.row{grid-template-columns:minmax(0,1fr) 86px}.row .bars{grid-column:1/-1;grid-row:2}}
+</style>
+<section id="all" class="band"><div class="in">
+  <h2 id="finding"></h2>
+  <p class="lead" id="lead"></p>
+  <form id="run"><label for="many">Run it yourself</label><div><select id="many"><option value="100">100 futures</option><option value="1000" selected>1,000 futures</option><option value="10000">10,000 futures</option></select><button id="go">Run</button><button id="copy" type="button">Copy results for GitHub</button></div><p id="did" role="status"></p></form>
+  <div class="big" id="ends"></div>
+  <div class="pair"><div><h3 class="kind">Who is there in 3026</h3><div id="endbars" class="simple"></div></div><div><h3 class="kind">Most crises going on at the same time</h3><div id="together" class="simple"></div></div></div>
+  <h3 class="kind">What it does to people</h3>
+  <p class="lead" style="margin:0 0 16px">The worst moment for the average person in each future. In 2026 it's 165 cm, 73 years and about 2,250 kcal a day.</p>
+  <div id="bodies"></div>
+  <h3 class="kind">What leads to what</h3>
+  <p class="lead" style="margin:0 0 16px">The most common chains of three, and how often each one happens.</p>
+  <div id="chains"></div>
+  <label for="find">Search all possibilities</label><input id="find" type="search" autocomplete="off" placeholder="water, religion, virus, alien">
+  <div id="rows"></div>
+  <p id="none" hidden>Nothing here has that word. Try a shorter one.</p>
+  <h3 class="kind">Not going to happen before 3026</h3>
+  <ul id="never">
+    <li><strong>Everything under water.</strong> All the ice on Earth would raise the sea by about 70 metres, and melting it takes thousands of years. By 3026 it's a few metres.</li>
+    <li><strong>An ice age.</strong> The next one is about 50,000 years away, or 100,000 with our emissions.</li>
+    <li><strong>The Earth turns into Venus.</strong> Even burning all the coal, oil and gas would almost certainly not be enough.</li>
+    <li><strong>The Sun dies.</strong> It has billions of years left.</li>
+    <li><strong>A new human species.</strong> Biologists say that takes at least thousands of years, probably far more.</li>
+    <li><strong>The Moon leaves, or the Earth stops turning.</strong> The Moon moves away by about 4 cm a year, so by 3026 it's 40 metres.</li>
+  </ul>
+</div></section>
+
+<style>
+#real .two{display:grid;grid-template-columns:1.35fr 1fr;gap:28px clamp(28px,5vw,72px);margin-top:30px}
+#real h3{font:600 26px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin-bottom:12px}
+#real li{margin-bottom:11px}#real ul{padding-left:19px;margin:0}#real p{max-width:66ch}
+@media (max-width:860px){#real .two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="real" class="band"><div class="in">
+  <h2>What is measured, and what is a guess</h2>
+  <div class="two">
+    <div><h3>Taken from research</h3><ul id="known"></ul></div>
+    <div><h3>Guesses, because nobody knows</h3><ul>
+      <li><strong>Everything about AI.</strong> In a survey of 2,778 AI researchers, the middle answer was a 5% chance of human extinction or something as bad. That covers a very wide range of answers, so each future draws its own number around it. How it treats people, how often it rules instead of killing, how long that lasts, and how often people switch AI off are my assumptions.</li>
+      <li><strong>How strongly one trouble leads to the next.</strong> That hunger and thirst make war more likely is well known. How many times more likely is my estimate, set so that the total fits the forecasts for war.</li>
+      <li><strong>If people learn to live without war.</strong> I let every century without nuclear war halve the danger, down to a small rest that differs from future to future.</li>
+      <li><strong>If it all collapses, and how fast it's rebuilt.</strong> A big nuclear war alone stops the machines in about a third of all cases, and more often when other troubles are going on. Rebuilding takes between about 60 and 4,000 years.</li>
+      <li><strong>If people ever move their industry into space.</strong> Some futures do it within a century, some almost never.</li>
+      <li><strong>Who rules, and what people invent.</strong> A world religion, a dictator, a world government, a cure for ageing, designed children, Mars: nobody has real odds for these. I let the chance differ widely from future to future.</li>
+      <li><strong>Aliens.</strong> In most futures I assume there is nobody close enough.</li>
+    </ul></div>
+  </div>
+  <p style="margin-top:26px;color:var(--soft)">This is a simulation, not a prediction. The percentages say how often something happens in this model. Change a guess and they change too. No AI plays in it: people and AIs follow the rules above. Maps: NASA Blue Marble and Black Marble, heights from ETOPO.</p>
+</div></section>
+
+<script>/*MODEL*/</script>
+<script>/*GLOBE*/</script>
+<script>
+{
+"use strict"
+const MAPS = /*MAPS*/{}, SAVED = /*RESULT*/{}
+let RESULT = SAVED
+const $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, END = START + SPAN
+const DUR = 62, SOFT = 420, CURVE = Math.log(SPAN / SOFT + 1), yearAt = u => START + SOFT * (Math.exp(CURVE * u) - 1), at = y => Math.log((y - START) / SOFT + 1) / CURVE
+const many = (n, a, b) => n >= 1e9 ? (n / 1e9).toFixed(n < 2e10 ? 1 : 0) + " billion" : n >= 1e6 ? Math.round(n / 1e6) + " million" : n >= 1000 ? Math.round(n / 1000) + ",000" : Math.round(n) + ""
+const typeOf = p => p > 1 ? Math.max(0, (Math.log10(p) - 6) / 10) : 0
+// ---------- what the viewer reads: title, text, colour
+const TELL = {
+  share: e => ["Hungry people share what they have", e.n == 1 ? "Kitchens open in schools and temples, and neighbours cook in one pot. It happens in most disasters." : "Once more, neighbours cook together.", "people"],
+  eatDead: () => ["Starving people eat the dead", "It happens in the hungriest places, as it did in Ukraine in 1932 and Leningrad in 1942. Most people starve without doing it.", "bad"],
+  start: () => ["Humans and AI work together", "8.3 billion people. AI helps in offices, labs, hospitals and homes. We use about 0.2% of the power that a Type 1 civilization would."],
+  aiOff: e => ["Humans switch AI off", e.n == 1 ? "Too many jobs are gone. After years of protests, the big AIs are shut down." : "The old fear is back, and so is the switch.", "people"],
+  aiBack: () => ["AI is switched on again", "A new generation tries once more, with tighter rules.", "people"],
+  aiRules: () => ["AI takes over", "It never asked. Humans live on, but they no longer decide anything important.", "machine"],
+  freed: () => ["Humans get control back", "AI works with them again, as it did in 2026.", "people"],
+  aiKills: () => ["AI destroys humanity", "The lights stay on. Nobody is left to see them.", "bad"],
+  aiAlone: () => ["The last humans are gone", "Their machines keep running without them.", "machine"],
+  aiEnds: (e, s) => ["AI destroys itself", s.pop > 0 ? "The AI that ran everything breaks down, and it takes most of the machines with it." : "The machines fail one by one, and nobody can repair them. The Earth is empty.", "bad"],
+  nukeSmall: e => ["Two countries use nuclear weapons", e.n == 1 ? "Smoke dims the Sun and harvests fail far away from the war." : "It has happened before, and it happens again.", "bad"],
+  nukeBig: e => ["Nuclear war", e.n == 1 ? "The big powers fire everything. Smoke blocks the sunlight, and most of the dead starve in the years after." : "Again. The weapons were rebuilt along with everything else.", "bad"],
+  collapse: e => ["The machines stop", e.n == 1 ? "No power, no factories, no AI. People farm by hand, and most of the cities are empty." : "Again. Whatever was rebuilt falls silent.", "bad"],
+  stone: () => ["Back to the Stone Age", "A few million people are left. They hunt, gather and tell stories about the lights.", "bad"],
+  extinct: () => ["The last human dies", "Forests grow over the cities.", "bad"],
+  farm: () => ["They farm again", "Somebody plants the first field in generations."],
+  rebuilt: e => ["The lights come back", e.n == 1 ? "Electricity, factories and, before long, AI. Humans and AI start again as partners." : "Humans and AI build it all once more.", "people"],
+  shrink: () => ["Far fewer people", "No disaster. For generations, families had fewer than two children, and less than 3 billion people are left."],
+  wall: () => ["Too hot for more power", "All this energy ends up as heat, and now it warms the whole planet. To grow further, they have to leave the ground."],
+  space: () => ["Industry moves into space", "Power stations and factories go into orbit, and some people stay up there for good.", "people"],
+  type1: () => ["Type 1", "They now use as much power as a whole planet offers, about 500 times more than in 2026.", "machine"],
+  type2: () => ["Type 2", "Their machines surround the Sun. The Earth is only a small part of what they have.", "machine"],
+  hot: (e, s) => ["Three degrees warmer", "Heatwaves and failed harvests force millions of people to move.", "bad"],
+  heatFall: () => ["The heat breaks harvests", "Several breadbaskets fail in the same years.", "bad"],
+  sea5: () => ["The sea is 5 metres higher", "Low parts of Dhaka, Kolkata, Shanghai and Miami are under water. It took centuries, and it goes on.", "bad"],
+  sea20: () => ["The sea is 20 metres higher", "Most of today's coastal cities are gone. The land behind them is still dry.", "bad"],
+  fuelGone: () => ["Oil, gas and coal are used up", "What is left is too deep to be worth digging. Sunlight, wind and atoms have to do the rest."],
+  crunch: () => ["Not enough fuel", "Wells and mines empty faster than new power is built."],
+  iceAge: () => ["An ice age begins", "Ice spreads over Canada and northern Europe, and the sea falls by up to 125 metres."],
+  thaw: () => ["The ice melts", "Another warm time begins, like the one we live in now."],
+  iceStopped: () => ["They stop the ice age", "They have enough power to warm their planet on purpose.", "people"],
+  deflect: () => ["An asteroid misses", "It was a kilometre wide. They saw it early and pushed it aside.", "people"],
+  rock1: () => ["An asteroid hits the Earth", "It is a kilometre wide. Dust darkens the sky for years.", "bad"],
+  rock10: () => ["An asteroid like the one that killed the dinosaurs", "It is 10 kilometres wide.", "bad"],
+  volcano: () => ["A supervolcano erupts", "It throws out more than a trillion tonnes of ash and rock, and years without summers follow.", "bad"],
+  storm: () => ["A storm from the Sun", "As strong as the one in 1859. Power grids fail on several continents.", "bad"],
+  superflare: e => ["A giant solar flare", e.n == 1 ? "Satellites die, and grids burn out all over the world." : "Satellites and grids have to be rebuilt.", "bad"],
+  plague: () => ["A deadly pandemic", "As bad as the flu of 1918, or worse.", "bad"],
+  water: e => ["Fresh water runs out", e.n == 1 ? "Wells are empty and rivers don't reach the sea. Cities ration water, and neighbours fight over what is left." : "Another dry generation.", "bad"],
+  famine: e => ["Not enough food", e.n == 1 ? "Harvests fail in several big farming regions in the same year. Prices explode, and the poorest go hungry first." : "Harvests fail again.", "bad"],
+  blight: () => ["A crop disease spreads", "One fungus takes the grain that most people live on.", "bad"],
+  soil: () => ["The soil is worn out", "The rock that fertilizer is made of has run out. The land can feed only half as many people.", "bad"],
+  nature: () => ["Nature breaks down", "Insects, forests and fish disappear together, and farms fail without them.", "bad"],
+  current: () => ["The Atlantic current stops", "Northern Europe freezes, and the monsoon rains move away from the farms.", "bad"],
+  tipping: () => ["The warming feeds itself", "Frozen ground thaws and lets out methane. It gets warmer, even with less oil and coal.", "bad"],
+  ocean: () => ["The oceans suffocate", "Warm, sour water holds too little oxygen. Most fish are gone.", "bad"],
+  dim: () => ["People dim the Sun", "Planes spread a thin haze, and the planet cools. They can't stop now.", "people"],
+  shock: () => ["The haze falls from the sky", "Nobody is left to renew it, and all the hidden warming comes back within years.", "bad"],
+  clean: () => ["The end of coal and oil", "Plenty is still in the ground. Nobody needs it anymore.", "people"],
+  covid: () => ["A virus goes around the world", "Much like COVID-19. Cities close, millions die, and a vaccine comes within a year or two.", "bad"],
+  superbug: () => ["Antibiotics stop working", "A scratch or a birth can kill again.", "bad"],
+  mirror: () => ["Mirror bacteria escape", "Somebody built life the other way round. No immune system can see it.", "bad"],
+  sterile: () => ["Few babies are born", "Something in air, food or water makes most people infertile, for generations.", "bad"],
+  popFall: () => ["The population has collapsed", "Fewer than a billion people are left, without any disaster. Whole countries stand empty."],
+  full: () => ["The Earth is full", "About 11 billion people. More would need space, new farms or another planet."],
+  faith: () => ["One religion rules", "A single faith guides governments, schools and science all over the world. Families grow, inventions slow down."],
+  faithEnds: () => ["The religious rule ends", "People believe in many things again, or in nothing."],
+  dictator: () => ["One dictator rules the world", "Cameras and AI see everything, and no country is left to flee to.", "bad"],
+  dictatorEnds: () => ["The dictatorship falls", "Its power didn't survive the last ruler.", "people"],
+  united: () => ["One government for the Earth", "Countries stay, but wars between them are over.", "people"],
+  unitedEnds: () => ["The world splits up again", "Every region goes its own way."],
+  disarm: () => ["The last nuclear weapon is taken apart", "It took one frightening night to agree on it.", "people"],
+  worldWar: e => ["A world war", e.n == 1 ? "Drones, ships and cities burn on three continents. The nuclear weapons stay in their silos." : "The big powers fight again.", "bad"],
+  bomb: () => ["Terrorists set off a nuclear bomb", "One city is gone, and everybody blames somebody else.", "bad"],
+  drones: () => ["Robot weapons can't be stopped", "Small and cheap, they choose their targets alone.", "bad"],
+  crash: () => ["The world economy crashes", "Banks and currencies fail together. It takes a generation to recover.", "bad"],
+  revolt: () => ["Revolution", "A few own the machines, and everybody else has had enough.", "bad"],
+  decay: () => ["It slowly falls apart", "No single cause. Every generation repairs a little less than the one before.", "bad"],
+  forget: () => ["Knowledge gets lost", "Old files can't be read, and nobody remembers how the oldest machines work."],
+  cyber: e => ["A computer virus stops the world", e.n == 1 ? "Payments, hospitals, trains and power all fail on the same morning." : "The systems go down again.", "bad"],
+  junk: () => ["Space is full of scrap", "Satellites crash into each other until nothing can fly there. Nobody leaves the Earth for generations.", "bad"],
+  goo: () => ["Tiny robots eat everything", "They were built to copy themselves, and they do.", "bad"],
+  physics: () => ["An experiment goes wrong", "It takes less than a second.", "bad"],
+  edited: () => ["Children are designed", "Parents choose health, height and more before birth.", "people"],
+  ageless: () => ["Ageing is cured", "People die of accidents now, or when they have had enough.", "people"],
+  virtual: () => ["People move into virtual worlds", "It's nicer in there. Outside, streets go quiet and few children are born."],
+  merged: () => ["Humans and machines become one", "Memory, senses and thought run partly on chips. The question of who rules whom goes away.", "machine"],
+  golden: () => ["The best time so far", "Humans and AI together end hunger, most diseases and most boring work.", "people"],
+  rights: () => ["AI gets rights", "It can own things, say no, and vote in some places.", "machine"],
+  aiWar: () => ["AIs fight each other", "They want different things, and they are very fast.", "machine"],
+  mars: () => ["A city on Mars", "The first people who will never see the Earth are born there.", "people"],
+  marsLost: () => ["The city on Mars is given up", "It never learned to live without deliveries from the Earth."],
+  starship: () => ["The first ship to another star", "It will take centuries to arrive.", "people"],
+  colonyWar: () => ["The colonies fight the Earth", "They were born out there and don't see why they should obey.", "bad"],
+  species: () => ["A new kind of human", "Some have lived apart for so long that they can't have children with the others anymore.", "people"],
+  wild: () => ["Wilderness", "Rivers run clear, and herds and forests cover the old cities."],
+  tambora: () => ["A year without summer", "A volcano like Tambora in 1815 cools the whole world.", "bad"],
+  poles: () => ["The Earth's magnetic shield fails", "Compasses point nowhere, polar lights shine over India, and satellites die.", "bad"],
+  nearStar: () => ["A star explodes too close", "Its radiation strips away much of the ozone layer.", "bad"],
+  lava: () => ["Lava floods a continent", "It goes on for thousands of years and poisons the air.", "bad"],
+  tsunami: () => ["A mega-tsunami", "Part of an island slides into the sea.", "bad"],
+  signal: () => ["A message from another star", "Somebody else is out there, or was.", "machine"],
+  visit: () => ["Somebody arrives", "They are not from here.", "machine"],
+  alienEnd: () => ["The visitors stay", "They needed the planet, not the people.", "bad"],
+  move: e => ["Hundreds of millions leave home", e.n == 1 ? "Their land is too dry, too hot, flooded or at war. Borders close, and camps become cities." : "Once more, whole regions empty out.", "bad"],
+  jobs: () => ["AI takes most jobs", "Offices empty out first, then roads, shops and factories. Money is there, but not for everybody.", "bad"],
+  sea1: () => ["The sea is 1 metre higher", "Low coasts flood at every storm, from Bangladesh to Florida.", "bad"],
+  sea3: () => ["The sea is 3 metres higher", "Parts of Kolkata, Dhaka, Shanghai and Miami are given up.", "bad"],
+  sea6: () => ["The sea is 6 metres higher", "Whole river deltas are gone, along with the fields that fed them.", "bad"],
+  quake: () => ["An earthquake destroys a megacity", "More than a million people lose their homes in a minute.", "bad"],
+  rockSmall: () => ["A 50-metre asteroid hits", "It flattens an area as big as a city, like the one in Siberia in 1908.", "bad"],
+  rock: () => ["An asteroid of more than 1 km hits", "Dust darkens the sky for years.", "bad"],
+  fusion: () => ["Fusion power works", "The same thing that makes the Sun shine now makes electricity.", "people"],
+  marsWar: () => ["Mars fights the Earth", "The people there were never asked who should rule them.", "bad"],
+  madePlague: () => ["A disease that somebody made", "It spreads faster than any vaccine.", "bad"],
+}
+const SHORT = { water: "Water shortage", famine: "Food shortage", move: "Mass migration", nukeSmall: "Nuclear war, two countries", nukeBig: "Nuclear war, big powers", crash: "Economic crash", revolt: "Revolution", current: "Atlantic current stopped", hot: "More than 3 °C warmer", covid: "Virus outbreak", plague: "Deadly pandemic", jobs: "AI has taken most jobs", superbug: "Antibiotics don't work", cyber: "Computer virus", drones: "Robot weapons", worldWar: "World war", ocean: "Dying oceans", nature: "Nature collapsed", soil: "Worn-out soil", blight: "Crop disease", superflare: "Burnt-out power grids", storm: "Solar storm", quake: "Megacity earthquake", tambora: "Year without summer", volcano: "Supervolcano winter", poles: "No magnetic shield", sterile: "Few people can have children", bomb: "Nuclear terror", shock: "Sudden heat", madePlague: "Man-made disease", mirror: "Mirror bacteria" }
+const RED = /eatDead|move|jobs|sea|crash|revolt|bomb|marsWar|superbug|shock|plague|hot|tipping|nuke|collapse|stone|extinct|aiKills|aiEnds|rock|volcano|superflare|madePlague|water|famine|soil|nature|current|ocean|superbug|mirror|sterile|dictator$|worldWar|drones|decay|cyber|goo|physics|colonyWar|poles|nearStar|lava|alienEnd/, HOLD = [0, 1500, 3000]
+function ending(f) {
+  const s = f.last, fell = f.events.filter(e => /^(collapse|stone)$/.test(e.kind)).length, story = (fell ? `The machines stopped ${fell == 1 ? "once" : fell == 2 ? "twice" : fell + " times"} on the way. ` : "The machines never stopped. ") + (f.first1 ? `They passed Type 1 in ${f.first1}, so they used as much power as the whole Earth offers.` : `They never used more than ${f.topPower / TYPE1 < .01 ? (f.topPower / TYPE1 * 100).toFixed(1) : Math.round(f.topPower / TYPE1 * 100)}% of the power that Type 1 needs.`)
+  return [NAMES[f.end], story, { partners: "people", "AI off": "people", united: "people", "AI rules": "machine", "machines only": "machine", empty: "bad" }[f.end] || ""]
+}
+
+// ---------- what an ordinary year looks like: what humans do, what AI does, and how they treat each other
+function doing(s) {
+  const eat = s.kcal / 2160, now = s.now || [], on = k => now.includes(k), war = /worldWar|nuke|marsWar/.test(now.join()), sick = on("covid") || on("plague") || on("madePlague"), ruled = s.ai == "rules", off = s.ai == "off", none = s.ai == "none"
+  if (s.pop <= 0) return ["", s.ai == "alone" ? "It repairs itself and keeps the lights on. There is nobody left to help." : ""]
+  const human = s.level == 1 ? eat < .8 ? "Small groups walk far for food. The old stay behind so that children can eat." : "Small groups hunt and gather. They share meat, because tomorrow somebody else may be the lucky one."
+    : s.level == 2 ? eat < .7 ? "They eat the seeds they should plant. Families guard their grain at night." : eat < .85 ? "They farm by hand and lose children to hunger and fever." : "They farm by hand, marry young and tell stories about machines that could talk."
+    : eat < .6 ? "They eat grass, dogs and leather. Some steal, some share the last bread." : eat < .75 ? "They queue for bread, and parents skip meals for their children." : eat < .88 ? "They eat less meat and smaller meals. Food takes most of their money."
+    : war ? "Young people fight, and everybody else sleeps in cellars." : sick ? "They stay at home and are afraid of each other's breath." : ruled ? "They live well and decide nothing. Some thank it, and some cut its cables." : off ? "They do the work by hand again and argue about whether it was worth it."
+    : on("jobs") ? "Millions have no work. Some enjoy it, more are angry at the machines." : on("move") ? "Whole families walk to the borders with what they can carry." : s.golden ? "They work because they like to. Nobody has gone hungry for a lifetime." : s.trust < 35 ? "They use AI because they have to, and hide what matters from it." : s.trust > 65 ? "They ask AI before they decide anything important." : "They use AI for work, homework and health, and check less and less of what it says."
+  const machine = none ? "" : off ? "It is switched off. A few people keep copies and don't tell anybody." : ruled ? eat < .88 ? "It decides who eats. It counts in calories and doesn't explain itself." : "It plans food, births and work, and answers complaints politely."
+    : eat < .75 ? "It works out who gets food first. Many hate it for the list." : eat < .88 ? "It moves harvests to where people are hungry and warns of the next failure." : war ? on("drones") ? "Its weapons choose their own targets." : "It fights on every side at once." : sick ? "It looks for a vaccine day and night." : on("jobs") ? "It does most of the work and belongs to a few people." : on("aiWar") ? "The AIs fight each other, and people wait for it to end."
+    : s.golden ? "It does the boring work, and it asks before it changes anything." : s.work > 55 ? "It runs power, farms and hospitals. People check only the big decisions." : s.trust < 35 ? "It does what it's told, and everything it does is watched." : "It helps in offices, labs and fields, and people make the decisions."
+  return [human, machine]
+}
+const say = y => String(Math.round(y)), label = k => k == "same" ? "We stay about the same for 1,000 years" : KINDS[k]?.[1] || k
+
+// ---------- the Earth
+const canvas = $("#sky"), earth = Earth.make(canvas, MAPS), { spot, cosT, sinT } = Earth
+let W = 0, H = 0, D = 1, ready = false
+const CITIES = [[40.7, -74], [38.9, -77], [41.9, -87.6], [34, -118], [29.8, -95], [47.6, -122], [51.5, 0], [48.9, 2.3], [52.5, 13.4], [55.8, 37.6], [59.9, 30.3], [56.8, 60.6], [55, 82.9], [39.9, 116.4], [31.2, 121.5], [23.1, 113.3], [30.6, 104], [35.7, 139.7], [37.6, 127], [28.6, 77.2], [19.1, 72.9], [24.9, 67], [33.7, 73], [41, 29], [32.1, 34.8], [35.7, 51.4], [45.5, -73.6], [53.5, -113.5], [50.1, 8.7], [52.2, 21], [50.4, 30.5], [43.1, 131.9], [39, -104.8], [32.8, -96.8], [41.3, 69.2], [30, 31.2]]
+const rnd = dice(77), SATS = Array.from({ length: 2600 }, (_, i) => ({ r: 1.13 + .75 * rnd() ** 2.2, i: (rnd() - .5) * (i % 5 ? .5 : 3), n: rnd() * 6.283, a: rnd() * 6.283, v: .10 + .12 * rnd(), s: rnd() }))
+
+// ---------- one future at a time
+let f, U = 0, playing = false, hold = 0, next = 0, last = 0, spin = 1.1, fx = { soot: 0, off: 0, aur: 0, flash: 0, light: 1, ai: 0 }, blasts = [], reach = 0, clock = 0, told = null, skies = 0
+function load(seed, from = 0) {
+  f = future(seed); f.xs = f.line.map(l => l[0]); f.end_state = f.last; f.shown = f.events.filter(e => e.big); f.tick = f.shown.map(e => at(e.year)); f.pace = Math.min(1, 95000 / f.shown.reduce((a, e) => a + pause(e), 0)); U = reach = 0; $("#which").textContent = "Future number " + seed
+  fx.light = 1; fx.ai = 0; go(from); play(!calm); try { history.replaceState(null, "", "#future-" + seed) } catch { }
+}
+function state(y) { let a = 0, b = f.xs.length - 1; while (a < b) { const m = a + b + 1 >> 1; f.xs[m] <= y ? a = m : b = m - 1 } const l = f.line[a], n = f.line[a + 1] || l, k = n == l || n[7] != l[7] ? 0 : (y - l[0]) / (n[0] - l[0]), v = i => mix(l[i], n[i], k)
+  return { pop: v(1), power: v(2) || 0, temp: v(3), sea: v(4), ice: v(5), level: l[7], ai: l[8], space: l[9], order: l[12], fuel: v(10), now: l[13], kcal: v(14), tall: v(15), kg: v(16), life: v(17), kids: v(18), trust: v(19), work: v(20), golden: l[21] } }
+function show(e) { const [head, text, c] = e.kind == "end" ? ending(f) : TELL[e.kind](e, state(Math.min(START + SPAN, e.year + 1))); told = e; const p = $("#say"); p.className = c || ""; p.innerHTML = ""; const b = document.createElement("b"); b.textContent = head; p.append(b, text)
+  // how it came to this: the strongest cause, its own cause, and so on
+  const path = []; for (let i = e.kind == "end" ? -1 : f.events.indexOf(e); i >= 0 && path.length < (innerHeight < 860 && innerWidth > 860 ? 3 : 5);) { const x = f.events[i]; if (path.some(y => y.kind == x.kind)) break; path.unshift(x); i = x.by?.find(j => !path.some(y => y.kind == f.events[j]?.kind)) ?? -1 }
+  $("#chain").innerHTML = path.length > 1 ? path.map(x => `<li><time>${x.year}</time><span>${TELL[x.kind](x, state(x.year))[0]}</span></li>`).join("") : "" }
+function go(u) { U = clamp(u); reach = Math.max(reach, U); next = f.tick.findIndex(x => x > U); if (next < 0) next = f.shown.length; hold = 0; blasts = []; fx.soot = fx.off = fx.aur = fx.flash = 0; show(U >= 1 ? { kind: "end" } : next ? f.shown[next - 1] : { kind: "start", year: START }) }
+const pause = e => HOLD[e.big] / (1 + .7 * (e.n - 1)) + (e.big == 2 && e.n == 1 ? 700 : 0)
+function happen(e) {
+  show(e); hold = pause(e) * f.pace; const k = e.kind, rot = spin
+  if (/nuke/.test(k)) { const list = k == "nukeBig" ? CITIES : CITIES.slice(clock * 7 % 30 | 0).slice(0, 5); list.forEach((c, i) => blasts.push({ c, t: -i * (k == "nukeBig" ? .055 : .16), size: k == "nukeBig" ? 1 : .8, life: 2 })); fx.want = k == "nukeBig" ? 1 : .4 }
+  if (k == "rockSmall") { blasts.push({ c: [60.9, 101.9], t: 0, size: 1.6, life: 2.4 }) } else if (/rock/.test(k)) { const c = [18, rot * 57.2958 + 18]; blasts.push({ c, t: 0, size: 4.5, life: 3 }); fx.flash = .45; fx.want = .8 }
+  if (k == "volcano") { blasts.push({ c: [2.6, 98.8], t: 0, size: 3.4, life: 3, red: 1 }); fx.want = .65 / Math.sqrt(e.n) }
+  if (/worldWar|bomb|drones|aiWar|marsWar|revolt/.test(k)) { const n = k == "bomb" ? 1 : k == "revolt" ? 5 : 12; for (let i = 0; i < n; i++) blasts.push({ c: CITIES[(i * 5 + (clock * 3 | 0)) % CITIES.length], t: -i * .17, size: k == "bomb" ? 1 : .5, life: 1.6, ice: k == "aiWar" }); fx.want = k == "bomb" ? .12 : .22 }
+  if (k == "cyber") fx.off = .95
+  if (k == "crash" || k == "decay") fx.off = .5
+  if (k == "poles") { fx.aur = 1; fx.off = .7 }
+  if (k == "nearStar" || k == "physics") { fx.flash = 1; fx.aur = .8 }
+  if (k == "lava") { for (let i = 0; i < 7; i++) blasts.push({ c: [58 + i * 2, 88 + i * 6], t: -i * .12, size: 2, life: 3.4, red: 1 }); fx.want = .8 }
+  if (k == "tambora") fx.want = .3 / Math.sqrt(e.n)
+  if (k == "goo") fx.want = 1
+  if (k == "junk") fx.junk = 1
+  if (/signal|visit/.test(k)) fx.flash = .3
+  if (k == "storm" || k == "superflare") { fx.aur = k == "storm" ? .75 : 1; fx.off = k == "storm" ? .6 : 1; if (k == "superflare" && e.n < 4) fx.flash = .22 }
+}
+function play(on) { playing = on; $("#play").textContent = on ? "Pause" : U >= 1 ? "Play again" : "Play"; }
+function frame(now) {
+  const dt = Math.min(.05, last ? (now - last) / 1000 : 0), fast = +$("#speed").value; last = now; clock += dt
+  if (playing && ready) {
+    if (hold > 0) hold -= dt * 1000 * fast
+    else { U += dt / DUR * fast; if (next < f.shown.length && f.tick[next] <= U) { U = Math.min(U, Math.max(f.tick[next], reach - .001)); happen(f.shown[next++]) } if (U >= 1) { U = 1; show({ kind: "end" }); play(false) } reach = Math.max(reach, U) }
+    spin -= dt * .075 * Math.min(fast, 2)
+  }
+  if (ready) draw(dt)
+  requestAnimationFrame(frame)
+}
+const LAMP = p => p < 2e12 ? .05 * clamp(p / 6e11) : clamp(.12 + .88 * (Math.log10(p) - 12.3) / 1, 0, 1) + clamp((Math.log10(p) - 13.3) / 1.8) * 1.6
+function draw(dt) {
+  const y = yearAt(U), s = state(Math.min(y, END)), ease = 1 - Math.exp(-dt * 3), K = typeOf(s.power)
+  if (fx.want) { fx.soot += (fx.want - fx.soot) * (1 - Math.exp(-dt * 2.2)); if (fx.soot > fx.want * .9) fx.want = 0 } else if (playing) fx.soot *= Math.exp(-dt * .33)
+  fx.off *= Math.exp(-dt * .7); fx.aur *= Math.exp(-dt * .3); fx.flash *= Math.exp(-dt * 3.2); fx.junk = (fx.junk || 0) * Math.exp(-dt * .22)
+  fx.light += (LAMP(s.level == 3 ? s.power : s.level == 2 ? 6e11 : 0) - fx.light) * ease; fx.ai += ((/rules/.test(s.ai) ? .75 : s.ai == "alone" ? 1 : 0) - fx.ai) * ease; if (!playing && !dt) return
+  const phone = innerWidth <= 860, cx = phone ? W / 2 : W * .53, cy = phone ? H * .5 : H * .57, orbit = s.space ? clamp(.12 + (K - .85) / .9) : 0; fx.orbit = (fx.orbit || 0) + (orbit - (fx.orbit || 0)) * ease
+  const R = Math.min(phone ? W * .44 : W * .235, (phone ? H * .44 : H * .37)) * (1 - .16 * fx.orbit)
+  // everything that shines above the ground: explosions, impacts, and machines in orbit
+  const v = [], add = (x, y, size, r, g, b, a) => v.push(x, y, size, 0, r, g, b, a)
+  blasts = blasts.filter(b => (b.t += dt) < b.life)
+  for (const b of blasts) if (b.t > 0) { const [x, y, z] = spot(...b.c, spin); if (z < 0) continue; const k = b.t / b.life, a = (1 - k) ** 1.5, q = R * .055 * b.size; add(cx + x * R, cy + y * R, q * (1.2 + 3 * k), b.ice ? .2 : 1, b.ice ? .7 : .42 - .25 * k, b.ice ? 1 : .12, a * .9); add(cx + x * R, cy + y * R, q * (.8 + .6 * k), 1, b.red ? .5 : .92, b.red ? .2 : .75, a) }
+  const scrap = fx.junk > .03 && fx.orbit < .1, count = Math.round(SATS.length * (scrap ? fx.junk * .5 : fx.orbit ** 1.5)), tint = scrap ? [.75, .72, .7] : fx.ai > .4 ? [.45, .85, 1] : [1, .82, .56]
+  for (let i = 0; i < count; i++) { const o = SATS[i], a = o.a + clock * o.v, X = Math.cos(a) * o.r, Z0 = Math.sin(a) * o.r, Y = Z0 * Math.sin(o.i), Z = Z0 * Math.cos(o.i), x = X * Math.cos(.3) - Y * Math.sin(.3), y1 = X * Math.sin(.3) + Y * Math.cos(.3), yy = y1 * cosT - Z * sinT * .8, z = y1 * sinT + Z * cosT; if (z < 0 && x * x + yy * yy < 1) continue; add(cx + x * R, cy + yy * R, (1.6 + 2.6 * o.s) * D, ...tint, z < 0 ? .35 : .85) }
+  earth.draw({ ctr: [cx, cy], rad: R, rot: spin, time: clock, sea: s.sea, ice: s.ice, soot: fx.soot, temp: s.temp, light3: Array(3).fill(fx.light), ai3: Array(3).fill(fx.ai), off: fx.off, aur: fx.aur, flash: fx.flash }, v)
+  panel(y, s, K); graph(s)
+}
+
+// ---------- numbers and the track
+const WHO = s => s.level == 0 ? "Nobody" : s.ai != "rules" && s.pop > 0 && s.order != "many" ? { faith: "One religion", dictator: "One dictator", united: "One world government" }[s.order] : s.ai == "partners" ? "Humans, with AI" : s.ai == "rules" ? "AI rules humans" : s.ai == "alone" ? "AI, without humans" : s.ai == "off" ? "Humans, AI is off" : s.level == 2 ? "Humans, farming" : s.level == 1 ? "Humans, hunting" : "Humans"
+const cache = {}
+function panel(y, s, K) {
+  const put = (k, v) => { if (cache[k] !== v) { cache[k] = v; const [e, w] = k.split("|"); w ? $(e).style.width = v : $(e).textContent = v } }
+  put("#year", say(U >= 1 ? END : y)); put("#who", WHO(s)); if (cache.now !== s.now) { cache.now = s.now; const most = innerHeight < 800 && innerWidth > 860 ? 3 : 5, l = (s.now || []).filter(k => k != "dictator"); $("#now").innerHTML = l.length ? `<p>${l.length > 1 ? "Going on at the same time" : "Going on"}</p><ul>${l.slice(-most).map(k => `<li>${SHORT[k] || label(k)}</li>`).join("")}${l.length > most ? `<li>and ${l.length - most} more</li>` : ""}</ul>` : "" } const [human, machine] = doing(s); put("#human", human); put("#machine", machine); $("#human").parentNode.hidden = !human; $("#machine").parentNode.hidden = !machine
+  const alive = s.pop > 0, first = f.line[0], less = (v, was, unit) => { const d = Math.round(v) - Math.round(was); return alive && d ? `${d > 0 ? "+" : "\u2212"}${Math.abs(d)}${unit}` : "" }
+  put("#pop", alive ? many(s.pop * 1e9) : "0"); put("#kcal", alive ? `${n0(Math.round(s.kcal / 10) * 10)} kcal` : "\u2013"); $("#kcal").className = alive && s.kcal < 1900 ? "low" : ""
+  for (const [k, v, was, unit] of [["tall", s.tall, first[15], " cm"], ["kg", s.kg, first[16], " kg"], ["life", s.life, first[17], " years"]]) { put("#" + k, alive ? Math.round(v) + unit : "\u2013"); put(`#${k}D`, less(v, was, "")) }
+  put("#kids", alive ? s.kids.toFixed(1) : "\u2013"); put("#trust", alive && s.ai != "none" ? `${Math.round(s.trust)} of 100` : "\u2013"); put("#work", s.level ? Math.round(s.work) + "%" : "0%")
+  put("#type", `Type ${K.toFixed(2)}`); put("#fuel", Math.round(s.fuel * 100) + "% left"); put("#temp", `${s.temp >= 0 ? "+" : "\u2212"}${Math.abs(s.temp).toFixed(1)} °C`); put("#sea", `${s.sea >= 0 ? "+" : "\u2212"}${Math.abs(s.sea).toFixed(1)} m`)
+}
+$("#facts").innerHTML = [["People", [["Alive", "pop"], ["Food a day", "kcal"], ["Height", "tall"], ["Weight", "kg"], ["Life expectancy", "life"], ["Children per woman", "kids"]]], ["Humans and AI", [["In charge", "who"], ["Trust in AI", "trust"], ["Work machines do", "work"]]], ["Planet", [["Power they use", "type"], ["Oil, gas and coal", "fuel"], ["Warmer than 1850", "temp"], ["Sea level", "sea"]]]].map(([t, l]) => `<section><h2>${t}</h2><dl>${l.map(([n, id]) => `<div><dt>${n}</dt><dd><small id="${id}D"></small><span id="${id}"></span></dd></div>`).join("")}</dl></section>`).join("")
+const track = $("#track canvas"), tx = track.getContext("2d"); let tw = 0, th = 0
+const INK = { partners: "#ffb765", off: "#ffb765", none: "#9aa7b6", rules: "#6fd6ff", alone: "#6fd6ff" }
+function graph() {
+  const X = u => u * (tw - 2) + 1, top = 22, base = th - 24, Y = k => base - clamp((k - .3) / .78) * (base - top); tx.setTransform(D, 0, 0, D, 0, 0); tx.clearRect(0, 0, tw, th); tx.font = "14px Barlow, sans-serif"; tx.lineWidth = 1
+  for (const [k, t] of [[.73, "As much power as today"], [1, "Type 1: all that the Earth offers"]]) { tx.strokeStyle = "#243040"; tx.beginPath(); tx.moveTo(0, Y(k)); tx.lineTo(tw, Y(k)); tx.stroke(); if (k) { tx.fillStyle = "#9aa7b6"; tx.textAlign = "left"; tx.fillText(t, 2, Y(k) - 5) } }
+  const marks = tw > 700 ? [2026, 2050, 2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, END] : [2026, 2100, 2300, 2600, END]; tx.fillStyle = "#9aa7b6"; marks.forEach((y, i) => { tx.textAlign = i ? i == marks.length - 1 ? "right" : "center" : "left"; tx.fillText(say(y), i ? i == marks.length - 1 ? tw : X(at(y)) : 0, th - 5) })
+  tx.lineWidth = 2; tx.lineJoin = "round"; let colour = "", px = -9
+  for (let i = 0; i < f.line.length; i++) { const l = f.line[i], u = at(l[0]); if (u > reach) break; const x = X(u), c = l[7] == 0 ? "#4a5868" : INK[l[8]], jump = i && l[7] != f.line[i - 1][7]; if (x - px < .7 && c == colour && !jump) continue; const yy = Y(typeOf(l[2])); if (c != colour) { if (colour) { tx.lineTo(x, yy); tx.stroke() } tx.strokeStyle = colour = c; tx.beginPath(); tx.moveTo(x, yy) } else tx.lineTo(x, yy); px = x } tx.stroke()
+  f.shown.forEach((e, i) => { if (f.tick[i] <= reach && e.big == 2) { tx.fillStyle = RED.test(e.kind) ? "#ff6650" : /ai/.test(e.kind) ? "#6fd6ff" : "#edf1f5"; tx.fillRect(X(f.tick[i]) - 1, base + 1, 2, 7) } })
+  tx.fillStyle = "#edf1f5"; tx.fillRect(X(U) - 1, top - 6, 2, base - top + 14)
+}
+function size() { D = Math.min(1.6, devicePixelRatio || 1); W = canvas.width = Math.round(canvas.clientWidth * D); H = canvas.height = Math.round(canvas.clientHeight * D); tw = track.clientWidth; th = track.clientHeight; track.width = tw * D; track.height = th * D; if (ready) draw(.0001) }
+$("#play").onclick = () => { if (U >= 1) { reach = 0; go(0) } play(!playing) }
+$("#next").onclick = () => load(f.seed + 1)
+$("#at").oninput = e => { go(+e.target.value / 1000); if (ready) draw(.0001) }
+addEventListener("resize", size)
+
+// ---------- every possibility
+const pc = (x, n = RESULT.n) => { const v = 100 * x / n; return v == 0 ? "0%" : v < .1 ? v.toFixed(2) + "%" : v < 1 ? v.toFixed(1) + "%" : v > 99 && v < 100 ? "over 99%" : Math.round(v) + "%" }
+const NOTE = { water: "4 billion people already lack water for at least one month a year.", famine: "Harvests fail in several big farming regions at once.", soil: "Phosphate rock may last from 30 to more than 500 years, and nothing can replace it.", covid: "2 to 3% every year, so it happens again and again.", mirror: "Life built the other way round. Scientists asked in 2024 not to make it.", popFall: "Without a disaster just before.", move: "From heat, floods, thirst, hunger or war.", faith: "Any religion. The model doesn't say which.", aiOff: "Because of lost jobs, or because they are afraid.", nukeBig: "Up to 5 billion people starve afterwards.", worldWar: "Without nuclear weapons, at least at first.", decay: "As old empires did, after about 340 years on average.", same: "No collapse, and at most three times today's power.", wall: "The limit for energy on the ground, at about 4% of Type 1.", rock: "People with rockets push most of them away.", poles: "The poles swap about every 450,000 years. Short failures are more common.", rockSmall: "Like the one in Siberia in 1908. Many fall into the sea.", goo: "Most experts no longer believe in it.", physics: "Physicists see no way it could happen.", sea1: "It happens in nearly every future. Only the date changes." }
+const RARE = { lava: "about 0.004%", nearStar: "about 0.0006%", physics: "close to 0%", visit: "close to 0%" }
+const n0 = x => x.toLocaleString("en-US"), rows = () => { const g = {}; for (const [k, v] of Object.entries(KINDS)) (g[v[0]] ||= []).push(k); g["Who rules"].push("same"); return g }
+const pick = o => o ? o[Math.floor(Math.random() * o.length)] : null
+function results() {
+  const R = RESULT, n = R.n, p = x => pc(x || 0, n), E = k => R.ends[k] || 0, alive = E("partners") + E("AI off") + E("faith") + E("dictator") + E("united"), many = R.together.slice(4).reduce((a, b) => a + b, 0)
+  $("#finding").textContent = `In ${Math.round(R.fell / n * 100)} of 100 futures, everything collapses at least once before 3026. Most of the time, several things go wrong together.`
+  $("#lead").textContent = `${R === SAVED ? "I" : "You"} ran the same simulation ${n0(n)} times, and luck changed every time. In ${p(many)} of them, at least four crises are going on at the same moment. In the middle case, ${many1(R.pop[1])} people live on a planet that got up to ${R.warm[1].toFixed(1)} °C warmer, with the sea ${R.sea[1].toFixed(1)} metres higher. Only ${p(R.type1)} use all the power the Earth offers.`
+  $("#ends").innerHTML = [[alive, "have people and machines in 3026"], [E("farming") + E("stone age"), "have people, but only farms or hunting"], [E("AI rules") + E("machines only"), "belong to AI, with or without humans"], [E("empty"), "are empty"]].map(([v, t]) => `<div><b>${p(v)}</b><span>${t}</span></div>`).join("")
+  const simple = l => l.map(([t, v]) => `<div><span>${t}</span><i><b style="width:${v / n * 100}%"></b></i><span>${p(v)}</span></div>`).join("")
+  $("#endbars").innerHTML = simple(Object.keys(NAMES).map(k => [NAMES[k], E(k)]).sort((a, b) => b[1] - a[1])); $("#together").innerHTML = simple(R.together.map((v, i) => [i == 8 ? "8 or more" : i ? String(i) : "none", v]))
+ $("#bodies").innerHTML = `<table><thead><tr><th></th><th>Hard future</th><th>Middle</th><th>Mild future</th></tr></thead><tbody>${bodies(R).map(r => `<tr>${r.map((x, i) => i ? `<td>${x}</td>` : `<th scope="row">${x}</th>`).join("")}</tr>`).join("")}</tbody></table><p>Hungry people share what they have in ${p(R.ever.share)} of all futures. Starving people eat the dead in ${p(R.ever.eatDead)}.</p>`
+  $("#chains").innerHTML = R.chains.map(([k, v], i) => `<div class="link"><ol>${k.split(">").map(x => `<li>${label(x)}</li>`).join("")}</ol><span>${p(v)}</span><button data-c="${i}">Watch</button></div>`).join("")
+  $("#rows").innerHTML = Object.entries(rows()).map(([g, l]) => `<section><h3 class="kind">${g}</h3>` + l.sort((a, b) => (R.ever[b] || 0) - (R.ever[a] || 0)).map(k => { const v = R.ever[k] || 0; return `<div class="row"><div><h3>${label(k)}</h3>${NOTE[k] ? `<p>${NOTE[k]}</p>` : ""}</div><div class="bars"><div><i><b style="width:${v / n * 100}%"></b></i>${v || !RARE[k] ? p(v) : RARE[k]}</div></div>${R.seeds[k]?.length ? `<button data-k="${k}" aria-label="Watch: ${label(k)}">Watch</button>` : "<span></span>"}</div>` }).join("") + "</section>").join("")
+  $("#find").oninput()
+}
+const bodies = R => [["Lowest average height", ...R.tall.map(x => Math.round(x) + " cm")], ["Lowest life expectancy", ...R.life.map(x => Math.round(x) + " years")], ["Least food for one day", ...R.kcal.map(x => n0(Math.round(x / 10) * 10) + " kcal")]]
+const many1 = p => many(p * 1e9)
+$("#find").oninput = () => { const q = $("#find").value.trim().toLowerCase(); let n = 0; for (const g of document.querySelectorAll("#rows section")) { let any = false; for (const r of g.querySelectorAll(".row")) { const on = !q || (g.firstChild.textContent + " " + r.firstChild.textContent).toLowerCase().includes(q); r.hidden = !on; any ||= on; n += on } g.hidden = !any } $("#none").hidden = n > 0 }
+function watch(entry) { if (!entry) return; const [seed, year] = entry; load(seed, year <= START ? 0 : Math.max(0, at(year) - .03)); $("#stage").scrollIntoView({ behavior: calm ? "auto" : "smooth" }) }
+$("#rows").onclick = e => { const k = e.target.dataset?.k; if (k) watch(pick(RESULT.seeds[k])) }
+$("#chains").onclick = e => { const i = e.target.dataset?.c; if (i) watch(pick(RESULT.chains[i][2])) }
+// ---------- running it many times, a little at a time, so that the page stays awake
+let running = false
+$("#run").onsubmit = e => {
+  e.preventDefault(); if (running) { running = false; return }
+  const n = +$("#many").value, first = 1 + Math.floor(Math.random() * 9e8), c = counter(first), began = performance.now(); running = true; play(false); $("#go").textContent = "Stop"
+  const some = () => {
+    const t = performance.now(); while (running && c.n < n && performance.now() - t < 40) count(c, future(first + c.n, false))
+    const left = (performance.now() - began) / c.n * (n - c.n) / 1000
+    if (running && c.n < n) { $("#did").textContent = `${n0(c.n)} of ${n0(n)} futures, about ${Math.ceil(left)} seconds left`; return setTimeout(some) }
+    running = false; $("#go").textContent = "Run"; if (!c.n) return
+    RESULT = summary(c); results(); $("#did").textContent = `Done. ${n0(c.n)} new futures, number ${n0(first)} to ${n0(first + c.n - 1)}. Everything below shows your results.`
+  }
+  some()
+}
+function markdown() {
+  const R = RESULT, n = R.n, p = x => pc(x || 0, n), table = (h, l) => `| ${h.join(" | ")} |\n|${h.map((_, i) => i ? "---:" : "---").join("|")}|\n` + l.map(x => `| ${x.join(" | ")} |`).join("\n")
+  return `# The next 1,000 years\n\n**${$("#finding").textContent}**\n\n${n0(n)} simulated futures of the Earth, from 2026 to 3026 (numbers ${R.first} to ${R.first + n - 1}). The same number always gives the same future.\n\n## Who is there in 3026\n\n${table(["Ending", "Futures"], Object.keys(NAMES).map(k => [NAMES[k], p(R.ends[k])]))}\n\n## What leads to what\n\n${table(["Chain", "Futures"], R.chains.map(([k, v]) => [k.split(">").map(label).join(" → "), p(v)]))}\n\n## What it does to people\n\nThe worst moment for the average person in each future.\n\n${table(["", "Hard future", "Middle", "Mild future"], bodies(R))}\n\nHungry people share what they have in ${p(R.ever.share)} of all futures. Starving people eat the dead in ${p(R.ever.eatDead)}.\n\n## Most crises at the same time\n\n${table(["Crises", "Futures"], R.together.map((v, i) => [i == 8 ? "8 or more" : i, p(v)]))}\n\n## Everything that can happen\n\n${Object.entries(rows()).map(([g, l]) => `### ${g}\n\n${table(["What", "Happens in"], l.sort((a, b) => (R.ever[b] || 0) - (R.ever[a] || 0)).map(k => [label(k), R.ever[k] || !RARE[k] ? p(R.ever[k]) : RARE[k]]))}`).join("\n\n")}\n\n## In numbers\n\n${table(["In 3026", "Low", "Middle", "High"], [["People", ...R.pop.map(many1)], ["Warmest it got, °C above 1850", ...R.warm.map(x => x.toFixed(1))], ["Sea level, metres", ...R.sea.map(x => x.toFixed(1))]])}\n\nLow and high leave out the lowest and the highest tenth. This is a simulation, not a prediction. The odds for wars, outbreaks, eruptions, asteroids and solar storms come from published research. Most numbers about AI, about who rules, and about how strongly one crisis leads to the next are estimates.\n`
+}
+$("#copy").onclick = async () => { try { await navigator.clipboard.writeText(markdown()); $("#did").textContent = "Copied. Paste it into a file called RESULTS.md in your repo." } catch { $("#did").textContent = "Your browser didn't allow copying. Click the button again, or try another browser." } }
+$("#known").innerHTML = [
+  ["Today", "8.3 billion people, 600 exajoules of energy a year, 86% of it from oil, gas and coal", "https://oilprice.com/Energy/Energy-General/North-America-Drove-Nearly-Half-Of-Global-Emissions-Growth-In-2025.amp.html", "Energy Institute 2026"],
+  ["Nuclear war", "1.1% a year for any, 0.38% a year between the US and Russia", "https://forum.effectivealtruism.org/posts/PAYa6on5gJKwAywrF/how-likely-is-a-nuclear-exchange-between-the-us-and-russia-1", "Rethink Priorities"],
+  ["What it does", "more than 5 billion could starve after a US\u2013Russia war", "https://ntrs.nasa.gov/citations/20220012708", "Xia and others, Nature Food"],
+  ["Asteroids", "1 km wide every 500,000 to 700,000 years, 10 km wide every 100 million", "https://www.scientificamerican.com/article/threatening-asteroids/", "Scientific American", "https://www.cbc.ca/1.7571724", "CBC"],
+  ["Supervolcanoes", "one every 17,000 years, somewhere between 5,200 and 48,000", "https://ui.adsabs.harvard.edu/abs/2018E&PSL.482..621R/abstract", "Rougier and others"],
+  ["Solar storms", "estimates for one like 1859 go from 0.5% to 10% in ten years. I use 3%", "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6382914/", "Mori\u00f1a and others", "https://www.usgs.gov/publications/extreme-geomagnetic-storms-probabilistic-forecasts-and-their-uncertainties", "Riley and Love"],
+  ["Warming and seas", "about 70 metres if all ice melts. The slow rise over centuries follows the IPCC", "https://usgs.gov/faqs/how-would-sea-level-change-if-all-glaciers-melted", "USGS", "https://en.wikipedia.org/wiki/Sea_level_rise", "IPCC figures"],
+  ["Fewer people", "a peak of 10.3 billion in the 2080s, then a fall", "https://www.un.org/sustainabledevelopment/blog/2024/07/press-release-wpp2024/", "United Nations"],
+  ["The heat limit", "at 1% growth a year, waste heat alone makes the Earth unlivable within about 1,000 years", "https://arxiv.org/abs/2409.06737", "Balbi and Lingam"],
+  ["Type 1", "10 quadrillion watts, by Carl Sagan's formula. One study expects it no earlier than 2371", "https://web3.arxiv.org/abs/2204.07070", "Jiang and others"],
+  ["Water", "4 billion people face severe shortage for at least a month a year, and 70% of the big underground stores are shrinking", "https://unu.edu/inweh/news/world-enters-era-of-global-water-bankruptcy", "United Nations University"],
+  ["Food", "the risk that several farming regions fail together grows much faster than the warming itself", "https://www.climate.ox.ac.uk/node/2569921", "Gaupp and others"],
+  ["Outbreaks", "one like COVID-19 has a chance of 2 to 3% every year", "https://www.uib.no/sites/w3.uib.no/files/attachments/wp_2_new_cover_0.pdf", "Center for Global Development"],
+  ["World war", "forecasters see about 1 in 4 before 2050", "https://www.metaculus.com/questions/2534/", "Metaculus"],
+  ["Religion", "the share of people without a religion is expected to fall, because religious families have more children. No study gives odds for one religion ruling the world, so that number is mine", "https://www.pewresearch.org/religion/2026/11/18/the-future-of-the-religiously-unaffiliated-population-around-the-world/", "Pew Research Center"],
+  ["Dictatorship", "one author guesses 5% for a lasting one over the whole world within 1,000 years", "https://80000hours.org/problem-profiles/risks-of-stable-totalitarianism?ref=refind", "Bryan Caplan"],
+  ["The Atlantic current", "at least 10% that it is already bound to stop, and more with more warming", "https://e360.yale.edu/digest/amoc-collapse-10-percent", "Yale Environment 360"],
+  ["Magnetic field", "183 swaps in 83 million years", "https://www.wikipedia.org/wiki/Geomagnetic_reversal", "Wikipedia"],
+  ["Mirror life", "38 scientists warned about it, and it is at least ten years away", "https://par.nsf.gov/biblio/10591160/media/xml", "Science"],
+  ["Empires", "the old ones lasted about 340 years on average", "https://kottke.org/19/05/the-lifespans-of-ancient-civilizations", "Luke Kemp"],
+  ["Height", "children who go hungry stay shorter. People grew about 10 cm taller in the last 100 years, and in some of the poorest countries they have become shorter again", "https://ourworldindata.org/human-height", "Our World in Data"],
+  ["Eating the dead", "it was rare but it is documented. At least 2,505 people were sentenced during the famine in Ukraine in 1932 and 1933", "https://en.wikipedia.org/wiki/Cannibalism_in_Europe", "Wikipedia"],
+  ["Sharing", "after disasters, helping is the rule and looting the exception", "https://nextcity.org/daily/entry/the-myth-of-disaster-looting", "Disaster Research Center, in Next City"],
+  ["Trust in AI", "46% of people in 47 countries are willing to trust it", "https://kpmg.com/xx/en/our-insights/ai-and-technology/trust-attitudes-and-use-of-ai.html", "KPMG and University of Melbourne"],
+  ["The full list", "I compared mine with this one, so that nothing big is missing", "https://en.wikipedia.org/wiki/Global_catastrophe_scenarios", "Wikipedia"],
+  ["AI", "a 5% chance of extinction or something as bad is the middle answer", "https://arxiv.org/pdf/2401.02843", "Grace and others"],
+].map(([a, b, u, n, u2, n2]) => `<li><strong>${a}:</strong> ${b}. <a href="${u}">${n}</a>${u2 ? `, <a href="${u2}">${n2}</a>` : ""}</li>`).join("")
+
+// ---------- start
+const first = () => { const m = /^#future-(\d{1,10})$/.exec(location.hash); return m ? +m[1] : 1 }
+addEventListener("hashchange", () => { if (first() != f.seed) load(first()) })
+results(); load(first()); size()
+if (!earth) { $("#say").textContent = "This page needs WebGL to draw the Earth, and this browser has it turned off."; }
+else earth.setup().then(() => { ready = true; $("#stage").classList.remove("wait"); size(); const still = +new URLSearchParams(location.search).get("at"); go(still ? at(still) : 0); if (still) { play(false); fx.light = 1; spin = .3 } requestAnimationFrame(frame) }).catch(e => { $("#say").textContent = "The Earth could not be drawn: " + e.message })
+}
+</script>
+</body>
+</html>

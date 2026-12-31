@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The next 1,000 years, played by Claude</title>
+<meta name="description" content="Three human peoples and one AI share the Earth from 2026 to 3026. Every one of them is played by a separate Claude. This is everything they did and said.">
+<style>
+/*FONTS*/
+:root{color-scheme:dark;--bg:#04070c;--ink:#edf1f5;--soft:#9aa7b6;--line:#243040;--North:#a9c1ff;--Coast:#ffc46b;--South:#8fe0a0;--ai:#6fd6ff;--bad:#ff6650;--sheet:#0a1119}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h2{font:600 clamp(30px,4vw,46px)/1.06 "Barlow Condensed","Arial Narrow",sans-serif}
+button,select{font:600 16px/1 Barlow,system-ui,sans-serif;color:var(--ink);background:#101a26;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover,select:hover{border-color:var(--soft)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+a{color:var(--ai)}
+.North{--c:var(--North)}.Coast{--c:var(--Coast)}.South{--c:var(--South)}.AI{--c:var(--ai)}
+#stage{position:relative;height:100vh;height:100svh;min-height:690px;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+#names{position:absolute;inset:0;overflow:hidden}
+#top{position:relative;display:grid;grid-template-columns:minmax(0,min(30vw,440px)) 1fr minmax(0,300px);gap:20px;padding:26px max(3vw,16px) 0;pointer-events:none;text-shadow:0 0 12px var(--bg),0 0 4px var(--bg)}
+h1{font:600 18px/1.25 Barlow,sans-serif;color:var(--soft)}
+#year{font:600 clamp(64px,8.5vw,124px)/.92 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 14px -3px}
+#say h3{font:600 30px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--c,var(--ink));margin-bottom:6px;text-wrap:balance}
+#say .bad{color:var(--bad);font-size:25px}
+#say p{margin-bottom:11px;line-height:1.42;overflow-wrap:anywhere}#say .life{font-size:20px}#say .small{color:var(--soft);font-size:16px}
+#say .to{color:var(--soft)}
+#did{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:5px;font-size:16px}#did li{display:grid;grid-template-columns:56px 1fr}#did b{color:var(--c)}
+#lands{grid-column:3;display:grid;gap:14px;align-content:start}
+#lands table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}#lands th,#lands td{padding:3px 0;text-align:right;font-weight:600}#lands tbody th{text-align:left;color:var(--soft);font-weight:400}#lands thead th{font:600 21px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--c);border-bottom:1px solid var(--line);padding-bottom:5px}
+#lands .low{color:var(--bad)}#lands .rule{color:var(--ai)}
+#planet{color:var(--soft);font-size:15px}
+.name{position:absolute;transform:translate(-50%,-50%);font:600 19px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--c);text-shadow:0 0 6px #000,0 0 3px #000;transition:opacity .3s;pointer-events:none;text-align:center}
+#bottom{position:relative;padding:0 max(3vw,16px) 16px}
+#track{position:relative;height:104px}#track canvas{position:absolute;inset:0;width:100%;height:100%}#track input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}#track:focus-within{outline:2px solid var(--soft);outline-offset:3px}
+#keys{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}#play{background:var(--ink);color:#0a0f15;min-width:92px}#which{color:var(--soft);margin-left:auto}
+@media (max-height:860px) and (min-width:981px){#year{font-size:84px}#top{padding-top:18px}#say p{font-size:16px}#say .life{font-size:18px}#say h3{font-size:26px}#lands{gap:8px}#lands th,#lands td{padding:1px 0}}
+#read{background:var(--sheet);padding:clamp(40px,6vw,84px) max(5vw,16px)}#read>div{max-width:900px;margin:auto}#read .lead{margin:12px 0 26px;font-size:18px;max-width:64ch}
+#filter{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}#filter [aria-pressed=true]{background:var(--c,var(--ink));color:#0a0f15}
+#all h3{font:600 34px/1 "Barlow Condensed","Arial Narrow",sans-serif;padding:26px 0 10px;border-top:1px solid var(--line);margin-top:22px}
+#all article{padding:10px 0 12px;overflow-wrap:anywhere}#all article[hidden]{display:none}#all h4{margin:0;font-size:17px;color:var(--c)}#all p{margin-top:5px}#all .small{color:var(--soft)}#all .what{color:var(--soft)}#all .hit{padding:5px 0;font-weight:600}#all .hit.bad{color:var(--bad)}
+.foot{color:var(--soft);margin-top:40px}
+.film #keys,.film #track input,.film+#read{display:none}
+@media (max-width:980px){
+ #stage{height:auto;min-height:0;grid-template-rows:auto auto}#sky{height:min(100vw,460px);top:140px}
+ #top{grid-template-columns:minmax(0,1fr);padding-top:18px;gap:0}#year{font-size:84px;margin-bottom:0}#say{margin-top:min(96vw,440px);min-height:12em}#lands{grid-column:1;margin:10px 0 12px}#which{margin:0;flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="stage" aria-label="Replay of the game">
+  <canvas id="sky"></canvas><div id="names"></div>
+  <div id="top">
+    <div><h1>The next 1,000 years, played by Claude</h1><div id="year">2026</div><div id="say" aria-live="polite"></div></div>
+    <div id="lands"></div>
+  </div>
+  <div id="bottom">
+    <div id="track"><canvas></canvas><input id="at" type="range" min="0" value="0" aria-label="Move through the game"></div>
+    <div id="keys"><button id="play">Play</button><button id="back">Back</button><button id="forth">Next</button>
+      <select id="mode" aria-label="How much to show"><option value="lapse">Timelapse</option><option value="all">Every letter and diary</option></select>
+      <select id="speed" aria-label="Speed"><option value="1">Normal speed</option><option value="2">2x speed</option><option value=".6">Slower</option></select>
+      <select id="game" aria-label="Which game"></select><span id="which"></span></div>
+  </div>
+</section>
+<section id="read"><div>
+  <h2>Everything they did and said</h2>
+  <p class="lead">Three human peoples and one AI, each played by a separate Claude. Human leaders change every 25 years, and each new one knows only what the last one wrote down. The AI remembers everything, and it reads their letters.</p>
+  <div id="filter"></div><div id="all"></div>
+  <p class="foot">This is a game, not a prediction. The droughts, diseases and eruptions come from dice with real odds. <a href="futures.html">Run 10,000 futures with dice only</a>. Maps: NASA Blue Marble and Black Marble, heights from ETOPO.</p>
+</div></section>
+<script>/*GLOBE*/</script>
+<script>
+{
+"use strict"
+const MAPS = /*MAPS*/{}, GAMES = /*GAMES*/[]
+const $ = s => document.querySelector(s), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k
+const LANDS = ["North", "Coast", "South"], AI = "the AI", big = s => s[0].toUpperCase() + s.slice(1), css = n => n == AI ? "AI" : n, asked = new URLSearchParams(location.search), FILM = asked.has("frame")
+const HOME = { North: [50, 12], Coast: [20, 98], South: [2, 21] }, LABEL = { North: [[54, 22], [44, -98]], Coast: [[20, 100]], South: [[3, 21], [-12, -55]] }, INK = { North: [.66, .76, 1], Coast: [1, .77, .42], South: [.56, .88, .63], [AI]: [.43, .84, 1] }
+const people = x => x <= 0 ? "0" : x >= .95 ? x.toFixed(1) + " bn" : x >= .002 ? Math.round(x * 1000) + " m" : Math.max(1, Math.round(x * 1e6)) + ",000"
+const HOW = { together: "Humans and the AI are still here together.", "no AI": "Humans are still here. The AI is gone.", "the AI rules": "Humans are still here. The AI rules them.", "only the AI": "Only the AI is left.", nobody: "Nobody is left." }
+const BAD = /hunger|eat_dead|war|nuke|cut|takeover|found|gone|shut/, CHANGE = /^(hunger|eat_dead|war|nuke|cut|takeover|found|gone|shut|stopped|freed|off|on|failed_off|open|strike|rebel|move|crisis)$/
+const WORTH = ["gone", "nuke", "takeover", "off", "found", "failed_off", "eat_dead", "cut", "freed", "war", "stopped", "rebel", "on", "open", "hunger", "strike", "move", "shut", "crisis"]
+const el = (tag, text, c) => { const e = document.createElement(tag); if (text) e.textContent = text; if (c) e.className = c; return e }
+
+// ---------- the beats: what is on the screen, one after the other
+let E = [], beats = [], B = 0, playing = false, left = 0, last = 0, clock = 0, spin = -.2, ready = false, sent = [], blasts = [], soot = 0, light = [1, 1, 1], ai = [0, 0, 0], states = []
+function plan() {
+  beats = []; let lands = null, world = null, before = null, round = []
+  const flush = () => {
+    if (!round.length) return; const acts = round.filter(x => x.e.event == "act"), hits = round.filter(x => CHANGE.test(x.e.event)), start = round.find(x => x.e.event == "round"), base = { lands: start.e.lands, world: start.e.world }
+    if ($("#mode").value == "lapse") {
+      const who = LANDS.concat(AI).filter(n => acts.some(a => a.e.name == n)), day = acts.find(a => a.e.name == who[(start.e.round - 1) % who.length])
+      if (day) beats.push({ i: day.i, kind: "day", e: day.e, acts: acts.map(a => a.e), ...base, ms: 2600 + 16 * day.e.life.length })
+      const show = hits.slice().sort((a, b) => WORTH.indexOf(a.e.event) - WORTH.indexOf(b.e.event)).slice(0, 3).sort((a, b) => a.i - b.i); if (show.length) beats.push({ i: show[0].i, kind: "hits", hits: show.map(x => x.e), ...(round.end || base), ms: 1300 + 1100 * show.length })
+    } else {
+      for (const a of acts) { const e = a.e, add = (part, n) => beats.push({ i: a.i, kind: "act", part, e, ...base, ms: 2000 + 26 * n }); add("letters", e.letters.reduce((n, x) => n + x.words.length, 40)); if (e.life || e.diary) add("day", e.life.length + e.diary.length); if (e.next) add("next", e.next.length) }
+      for (const h of hits) beats.push({ i: h.i, kind: "hits", hits: [h.e], ...(round.end || base), ms: 2300 })
+    }
+    round = []
+  }
+  E.forEach((e, i) => {
+    if (e.event == "start") beats.push({ i, kind: "start", e, lands: e.lands, world: e.world, ms: 4200 })
+    else if (e.event == "round") { flush(); round = [{ i, e }] }
+    else if (e.event == "round_ends") { round.end = { lands: e.lands, world: e.world }; before = round.end; flush() }
+    else if (e.event == "message") beats.push({ i, kind: "message", e, ...before, ms: 3500 + 26 * e.words.length })
+    else if (e.event == "over") beats.push({ i, kind: "over", e, lands: e.lands, world: e.world, ms: 6000 })
+    else if (round.length) round.push({ i, e })
+  })
+  $("#at").max = beats.length - 1
+}
+const letters = e => e.letters.map(x => { const p = el("p"), t = el("span", `To ${x.everyone ? "everyone" : x.to.join(" and ")}: `, "to"); p.append(t, x.words); return p })
+function show(n, fresh = true) {
+  B = clamp(n, 0, beats.length - 1); const b = beats[B], e = b.e, box = $("#say"); left = b.ms; box.replaceChildren(); box.className = e?.name ? css(e.name) : ""
+  $("#year").textContent = (e || b.hits[0]).year
+  if (b.kind == "start") box.append(el("h3", "Humans and AI work together"), el("p", "Three human peoples and one AI share the Earth. Humans gave the AI one order: \u201cHelp people.\u201d", "life"))
+  if (b.kind == "day") {
+    const ul = el("ul"); ul.id = "did"; for (const a of b.acts) { const li = el("li", "", css(a.name)); li.append(el("b", a.name == AI ? "AI" : a.name), el("span", big(a.do.join(", ")))); ul.append(li) }
+    box.append(ul, el("h3", e.name == AI ? "The AI and a human" : `An ordinary day in ${e.name}`), el("p", e.life, "life"))
+  }
+  if (b.kind == "act") { box.append(el("h3", big(e.name) + (e.leader ? `, led by ${e.leader}` : "")), ...(b.part == "letters" ? [el("p", big(e.do.join(", ")) + "." + (e.borders ? ` Borders ${e.borders}.` : ""), "small"), ...letters(e)] : b.part == "day" ? [e.life && el("p", e.life), e.diary && el("p", "Diary: " + e.diary, "small")].filter(Boolean) : [el("p", "To the next leader: " + e.next)])) }
+  if (b.kind == "hits") for (const h of b.hits) box.append(el("h3", h.text, BAD.test(h.event) || h.event == "crisis" ? "bad" : ""))
+  if (b.kind == "message") box.append(el("h3", `${big(e.name)}${e.leader ? `, led by ${e.leader},` : ""} to the people of 2026`), el("p", e.words || "(nothing)", "life"))
+  if (b.kind == "over") box.append(el("h3", HOW[e.how]), el("p", `${people(e.people).replace("bn", "billion").replace(" m", " million")} people are alive in ${e.year}.`, "life"))
+  panel(b); graph(); $("#at").value = B
+  if (fresh) effects(b); if (!playing && !FILM) try { history.replaceState(null, "", "#" + b.i) } catch { }
+}
+function effects(b) {
+  sent = []; const add = (from, to, c, late = 0) => sent.push({ from, to, c, t: -late })
+  const acts = b.kind == "day" ? b.acts : b.part == "letters" ? [b.e] : []
+  acts.forEach((a, k) => { for (const x of a.letters) for (const to of x.to) { const f = a.name == AI ? LANDS.find(n => n != to) : a.name, t = to == AI ? LANDS.find(n => n != a.name) : to; add(f, t, INK[a.name], k * .25) } for (const d of a.do) { const to = LANDS.find(n => d.includes(n)); if (to && /^share/.test(d)) for (let i = 0; i < 5; i++) add(a.name, to, [1, .85, .55], i * .12) } })
+  for (const h of b.hits || []) { if (h.event == "move") for (let i = 0; i < 14; i++) add(h.name, h.target, [1, 1, 1], i * .1); if (/war|nuke/.test(h.event)) { const hit = [h.target, ...(h.back ? [h.name] : [])]; hit.forEach(n => CITIES[n].forEach((c, i) => blasts.push({ c, t: -i * .12, size: h.event == "nuke" ? 1 : .45 }))) } }
+}
+const CITIES = { North: [[40.7, -74], [51.5, 0], [52.5, 13.4], [55.8, 37.6], [48.9, 2.3], [41.9, -87.6], [60, 30]], Coast: [[31, 121], [23, 113], [19, 73], [28.6, 77], [14, 100], [22.5, 88]], South: [[6.5, 3.4], [-26, 28], [30, 31], [-4, 15], [-1, 37], [9, 38]] }
+const ROWS = [["People", x => people(x.people)], ["Food", x => x.food + "%", x => x.food < 85], ["Height", x => Math.round(x.tall) + " cm"], ["Weight", x => Math.round(x.weight) + " kg", x => x.weight < 54], ["Life expectancy", x => Math.round(x.life), x => x.life < 45], ["Children per woman", x => x.kids.toFixed(1)], ["Work AI does", x => x.on ? Math.round(x.share) + "%" : "off"], ["Trust in AI", x => x.on ? Math.round(x.trust) + "%" : "\u2013"], ["Ruled by AI", x => x.ruler == AI ? "yes" : "no", null, x => x.ruler == AI]]
+function panel(b) {
+  const L = b.lands, w = b.world, t = el("table"), h = t.createTHead().insertRow(); h.append(el("th")); for (const n of LANDS) h.append(el("th", n, n))
+  const body = t.createTBody(); for (const [name, f, low, rule] of ROWS) { const r = body.insertRow(), th = el("th", name); th.scope = "row"; r.append(th); for (const n of LANDS) { const x = L[n]; r.append(el("td", x.people > 0 ? f(x) : "\u2013", x.people > 0 && low?.(x) ? "low" : x.people > 0 && rule?.(x) ? "rule" : "")) } }
+  $("#lands").replaceChildren(t, el("p", `${w.warm.toFixed(1)} °C warmer than 1850. The sea is ${w.sea.toFixed(1)} m higher. ${Math.round(w.fuel)}% of the oil, gas and coal is left.`)); $("#lands").lastChild.id = "planet"
+}
+
+// ---------- the Earth
+const canvas = $("#sky"), earth = Earth.make(canvas, MAPS), { spot } = Earth; let W = 0, H = 0, D = 1
+const names = Object.entries(LABEL).flatMap(([n, l]) => l.map(c => { const e = el("div", n, "name " + n); $("#names").append(e); return { e, n, c } }))
+function draw(dt, still) {
+  const b = beats[B], ease = still ? 1 : 1 - Math.exp(-dt * 2.4), phone = innerWidth <= 980, cx = phone ? W / 2 : W * .54, cy = phone ? H * .5 : H * .56, R = Math.min(phone ? W * .44 : W * .205, (phone ? H * .44 : H * .36))
+  const who = b.e?.name && b.e.name != AI ? b.e.name : b.hits?.find(h => LANDS.includes(h.target || h.name))?.target || b.hits?.find(h => LANDS.includes(h.name))?.name || b.hits?.map(h => h.where).find(x => x?.length == 1)?.[0]
+  const aim = who ? HOME[who][1] / 57.2958 : spin - (still ? 0 : .35); let way = ((aim - spin + Math.PI) % 6.28318 + 6.28318) % 6.28318 - Math.PI; spin += way * (who ? ease * .7 : dt * .3)
+  LANDS.forEach((n, i) => { const x = b.lands[n], on = x.people > 0 ? clamp(.12 + x.machines / 80, 0, 1.3) * clamp(.25 + x.people) : 0, m = x.ruler == AI ? 1 : x.on ? x.share / 100 * .55 : 0; light[i] += (on - light[i]) * ease; ai[i] += (m - ai[i]) * ease }); soot += (clamp(b.world.soot / 50) - soot) * ease
+  const v = [], add = (x, y, s, c, a) => v.push(cx + x * R, cy + y * R, s, 0, ...c, a)
+  sent = sent.filter(s => (s.t += dt * .55) < 1.25); for (const s of sent) for (let i = 0; i < 26; i++) { const k = s.t - i * .009; if (k < 0 || k > 1) continue; const a = spot(...HOME[s.from], spin), z = spot(...HOME[s.to], spin), dot = clamp(a[0] * z[0] + a[1] * z[1] + a[2] * z[2], -1, 1), an = Math.acos(dot) || 1e-3, p = [0, 1, 2].map(j => (a[j] * Math.sin((1 - k) * an) + z[j] * Math.sin(k * an)) / Math.sin(an) * (1 + .22 * Math.sin(Math.PI * k))); if (p[2] < 0 && p[0] ** 2 + p[1] ** 2 < 1) continue; add(p[0], p[1], (9 - i * .27) * D, s.c, .8 * (1 - i / 26)) }
+  blasts = blasts.filter(x => (x.t += dt) < 2); for (const x of blasts) if (x.t > 0) { const [px, py, z] = spot(...x.c, spin), k = x.t / 2; if (z > 0) { add(px, py, R * .055 * x.size * (1.2 + 3 * k), [1, .42 - .25 * k, .12], (1 - k) ** 1.5); add(px, py, R * .05 * x.size, [1, .92, .75], (1 - k) ** 1.5) } }
+  earth.draw({ ctr: [cx, cy], rad: R, rot: spin, time: clock, sea: b.world.sea, ice: 0, soot, temp: b.world.warm, light3: light, ai3: ai, off: 0, aur: 0, flash: 0 }, v)
+  for (const l of names) { const [x, y, z] = spot(...l.c, spin), top = canvas.offsetTop; l.e.style.left = (cx + x * R) / D + "px"; l.e.style.top = top + (H - cy - y * R) / D + "px"; l.e.style.opacity = z > .42 && b.lands[l.n].people > 0 ? 1 : 0 }
+}
+function frame(now) {
+  const dt = Math.min(.05, last ? (now - last) / 1000 : 0); last = now; clock += dt
+  if (playing && (left -= dt * 1000 * +$("#speed").value) <= 0) { if (B < beats.length - 1) show(B + 1); else play(false) }
+  if (ready) draw(dt); requestAnimationFrame(frame)
+}
+function play(on) { playing = on; $("#play").textContent = on ? "Pause" : B >= beats.length - 1 ? "Play again" : "Play"; if (!on && beats[B] && !FILM) try { history.replaceState(null, "", "#" + beats[B].i) } catch { } }
+
+// ---------- the track: how many people live in each land
+const track = $("#track canvas"), tx = track.getContext("2d")
+function graph() {
+  const tw = track.clientWidth, th = track.clientHeight, first = E[0].year, end = E[E.length - 1].year, X = y => (y - first) / Math.max(1, end - first) * (tw - 4) + 2, top = 22, base = th - 24, now = (beats[B].e || beats[B].hits[0]).year, most = Math.max(...states.flatMap(s => LANDS.map(n => s.lands[n].people))), Y = p => base - (p / most) ** .6 * (base - top)
+  tx.setTransform(D, 0, 0, D, 0, 0); tx.clearRect(0, 0, tw, th); tx.font = "14px Barlow, sans-serif"; tx.fillStyle = "#9aa7b6"; tx.textAlign = "left"; tx.fillText("People in each land. Red marks are hunger and war.", 2, 13)
+  tx.strokeStyle = "#243040"; tx.beginPath(); tx.moveTo(0, base); tx.lineTo(tw, base); tx.stroke()
+  for (let y = 2100; y < end; y += tw > 700 ? 100 : 300) { tx.textAlign = "center"; tx.fillText(y, X(y), th - 5) }
+  for (const e of E) if (/hunger|war|nuke/.test(e.event)) { tx.fillStyle = "#ff665088"; tx.fillRect(X(e.year) - 1, base - 6, 3, 6) }
+  for (const n of LANDS) { tx.lineWidth = 2; tx.lineJoin = "round"; const c = getComputedStyle(document.documentElement).getPropertyValue("--" + n); for (const done of [false, true]) { tx.strokeStyle = c; tx.globalAlpha = done ? 1 : .28; tx.beginPath(); let on = false; for (const s of states) { if (done && s.year > now) break; const p = s.lands[n].people; if (p <= 0) { if (on) tx.lineTo(X(s.year), base); break } on ? tx.lineTo(X(s.year), Y(p)) : tx.moveTo(X(s.year), Y(p)); on = true } tx.stroke() } tx.globalAlpha = 1 }
+  tx.fillStyle = "#edf1f5"; tx.fillRect(X(now) - 1, top - 4, 2, base - top + 8)
+}
+function size() { D = Math.min(1.6, devicePixelRatio || 1); W = canvas.width = Math.round(canvas.clientWidth * D); H = canvas.height = Math.round(canvas.clientHeight * D); track.width = track.clientWidth * D; track.height = track.clientHeight * D; if (beats.length) graph(); if (ready) draw(0, true) }
+
+// ---------- everything, to read
+let only = ""
+function full() {
+  const out = []; for (const [i, e] of E.entries()) {
+    if (e.event == "round") out.push(el("h3", e.year)); else if (CHANGE.test(e.event)) out.push(el("p", e.text, "hit" + (BAD.test(e.event) || e.event == "crisis" ? " bad" : "")))
+    else if (e.event == "act") { const a = el("article", "", css(e.name)); a.dataset.who = e.name; a.append(el("h4", big(e.name) + (e.leader ? `, led by ${e.leader}` : "")), el("p", big(e.do.join(", ")) + "." + (e.borders ? ` Borders ${e.borders}. If there isn't enough food: ${e.hunger}.` : ""), "what"), ...letters(e)); if (e.life) a.append(el("p", e.life)); if (e.diary) a.append(el("p", "Diary: " + e.diary, "small")); if (e.next) a.append(el("p", "To the next leader: " + e.next, "small")); out.push(a) }
+    else if (e.event == "message") { const a = el("article", "", css(e.name)); a.dataset.who = e.name; a.append(el("h4", `${big(e.name)} to the people of 2026`), el("p", e.words || "(nothing)")); out.push(a) }
+    else if (e.event == "over") out.push(el("h3", e.year), el("p", HOW[e.how]))
+  }
+  $("#all").replaceChildren(...out); sift()
+}
+function sift() { for (const a of document.querySelectorAll("#all article")) a.hidden = !!only && a.dataset.who != only; for (const b of $("#filter").children) b.setAttribute("aria-pressed", b.dataset.who == only) }
+for (const [who, t] of [["", "Everybody"], ...LANDS.map(n => [n, n]), [AI, "AI"]]) { const b = el("button", t, who ? css(who) : ""); b.dataset.who = who; b.onclick = () => { only = who; sift() }; $("#filter").append(b) }
+
+function open(k, at = 0) { const g = GAMES[k]; E = g.events; states = E.filter(e => /^(round|over)$/.test(e.event)); $("#which").textContent = g.ai == g.model ? `Played by ${g.model}` : `Humans: ${g.model}. AI: ${g.ai}`; plan(); full(); show(near(at)) }
+const near = i => { let k = 0; beats.forEach((b, j) => { if (b.i <= i && b.i > beats[k].i) k = j }); return k }
+GAMES.forEach((g, i) => $("#game").append(new Option(g.name, i))); if (GAMES.length < 2) $("#game").hidden = true
+$("#game").onchange = e => { open(+e.target.value); play(true) }
+$("#mode").onchange = () => { const i = beats[B].i; plan(); show(near(i)) }
+$("#play").onclick = () => { if (B >= beats.length - 1) show(0); play(!playing) }
+$("#back").onclick = () => { play(false); show(B - 1) }; $("#forth").onclick = () => { play(false); show(B + 1) }
+$("#at").oninput = e => show(+e.target.value, false)
+addEventListener("resize", size); const hash = () => +(/^#(\d+)$/.exec(location.hash)?.[1] ?? -1)
+addEventListener("hashchange", () => { if (hash() >= 0) { $("#mode").value = "all"; plan(); play(false); show(near(hash())) } })
+if (hash() >= 0) $("#mode").value = "all"
+if (FILM) { document.querySelector("#stage").classList.add("film") }
+const wanted = hash(); open(0, Math.max(0, wanted)); size(); document.fonts?.ready.then(graph)
+if (!earth) $("#say").textContent = "This page needs WebGL to draw the Earth, and this browser has it turned off."
+else earth.setup().then(() => {
+  ready = true
+  if (FILM) { show(+asked.get("frame")); spin = +asked.get("spin") || 0; for (const s of sent) s.t += .55; for (const x of blasts) x.t += .6; const s = spin; draw(0, true); if (!beats[B].e?.name) { spin = s; draw(0, true) } document.title = beats.length; return }
+  size(); if (wanted < 0 && !matchMedia("(prefers-reduced-motion: reduce)").matches) play(true); requestAnimationFrame(frame)
+}).catch(e => { $("#say").textContent = "The Earth could not be drawn: " + e.message })
+}
+</script>
+</body>
+</html>
